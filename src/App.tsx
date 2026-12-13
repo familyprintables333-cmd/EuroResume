@@ -15,7 +15,12 @@ import {
   getUserLocalDate,
   normalizeCVData,
 } from './utils/cvHelpers';
-import { downloadCoverLetterPdf, downloadCvPdf } from './utils/pdfExport';
+import {
+  defaultCoverLetterPdfFilename,
+  defaultCvPdfFilename,
+  downloadCoverLetterPdf,
+  downloadCvPdf,
+} from './utils/pdfExport';
 import {
   deleteCoverLetterFromCloud,
   deleteResumeFromCloud,
@@ -37,6 +42,10 @@ import { CvBuilderPage } from './components/CvBuilderPage';
 import { CoverLetterPage } from './components/CoverLetterPage';
 import { SavedDocumentsPage } from './components/SavedDocumentsPage';
 import { WordTemplatesPage } from './components/WordTemplatesPage';
+import {
+  DownloadFilenameModal,
+  type PendingPdfDownload,
+} from './components/DownloadFilenameModal';
 
 type PageKey = 'home' | 'cv-builder' | 'cover-letter' | 'word-templates' | 'my-documents';
 
@@ -120,6 +129,7 @@ export default function App() {
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
 
+  const [pendingPdfDownload, setPendingPdfDownload] = useState<PendingPdfDownload | null>(null);
   const [rewardedAction, setRewardedAction] = useState<RewardedActionType | null>(null);
   const [pendingActionCallback, setPendingActionCallback] = useState<(() => void) | null>(null);
   const [pendingCancelCallback, setPendingCancelCallback] = useState<(() => void) | null>(null);
@@ -218,6 +228,18 @@ export default function App() {
     setPendingCancelCallback(() => onCancel ?? null);
   };
 
+  // Ask for the file name first, then run the usual rewarded gate.
+  const requestPdfDownload = (pending: PendingPdfDownload) => {
+    setPendingPdfDownload(pending);
+  };
+
+  const handleFilenameConfirm = (filename: string) => {
+    const pending = pendingPdfDownload;
+    setPendingPdfDownload(null);
+    if (!pending) return;
+    openRewardedGate(pending.actionType, () => pending.download(filename));
+  };
+
   const handleRewardedProceed = useCallback(() => {
     const fn = pendingActionCallback;
     setRewardedAction(null);
@@ -309,6 +331,12 @@ export default function App() {
   return (
     <div className="flex min-h-screen flex-col bg-[#F2F7FC] pb-16 text-[#0B2A4A] md:pb-0">
       <AppOpenAdModal />
+
+      <DownloadFilenameModal
+        pending={pendingPdfDownload}
+        onCancel={() => setPendingPdfDownload(null)}
+        onConfirm={handleFilenameConfirm}
+      />
 
       <RewardedAdModal
         actionType={rewardedAction}
@@ -416,7 +444,12 @@ export default function App() {
               setSaveMessage(null);
             }}
             onRequestDownloadPdf={() =>
-              openRewardedGate('cv-pdf', () => downloadCvPdf(cvData))
+              requestPdfDownload({
+                documentLabel: 'CV',
+                defaultFilename: defaultCvPdfFilename(cvData),
+                actionType: 'cv-pdf',
+                download: (filename) => downloadCvPdf(cvData, filename),
+              })
             }
             onRequestSaveToAccount={(title) => void handleSaveCvToAccount(title)}
             onNavigateCoverLetter={() => navigate('cover-letter')}
@@ -431,9 +464,13 @@ export default function App() {
             letter={coverLetterData}
             onChange={setCoverLetterData}
             onRequestDownloadPdf={() =>
-              openRewardedGate('cover-letter-pdf', () =>
-                downloadCoverLetterPdf(cvData, coverLetterData)
-              )
+              requestPdfDownload({
+                documentLabel: 'Cover Letter',
+                defaultFilename: defaultCoverLetterPdfFilename(cvData, coverLetterData),
+                actionType: 'cover-letter-pdf',
+                download: (filename) =>
+                  downloadCoverLetterPdf(cvData, coverLetterData, filename),
+              })
             }
             onRequestSaveToAccount={(title) => void handleSaveLetterToAccount(title)}
             onSignIn={() => void handleSignIn()}
@@ -471,13 +508,22 @@ export default function App() {
               setActiveLetterId(record.id);
               navigate('cover-letter');
             }}
-            onDownloadResume={(record) =>
-              openRewardedGate('cv-pdf', () => downloadCvPdf(normalizeCVData(record.data)))
-            }
+            onDownloadResume={(record) => {
+              const savedCv = normalizeCVData(record.data);
+              requestPdfDownload({
+                documentLabel: 'CV',
+                defaultFilename: defaultCvPdfFilename(savedCv),
+                actionType: 'cv-pdf',
+                download: (filename) => downloadCvPdf(savedCv, filename),
+              });
+            }}
             onDownloadCoverLetter={(record) =>
-              openRewardedGate('cover-letter-pdf', () =>
-                downloadCoverLetterPdf(cvData, record.data)
-              )
+              requestPdfDownload({
+                documentLabel: 'Cover Letter',
+                defaultFilename: defaultCoverLetterPdfFilename(cvData, record.data),
+                actionType: 'cover-letter-pdf',
+                download: (filename) => downloadCoverLetterPdf(cvData, record.data, filename),
+              })
             }
             onDeleteResume={(id) => {
               if (!user) return;

@@ -23,12 +23,36 @@ const BORDER_LIGHT: [number, number, number] = [203, 213, 225];
 function sanitizeFilename(raw: string, fallback: string): string {
   const clean = raw
     .trim()
+    .replace(/\.pdf$/i, '')
     .replace(/[^a-zA-Z0-9\s_-]/g, '')
-    .replace(/\s+/g, '_');
+    .replace(/\s+/g, '_')
+    .replace(/_+/g, '_')
+    .replace(/^[_-]+|[_-]+$/g, '');
   return clean || fallback;
 }
 
-export function downloadCvPdf(cv: CVData): void {
+/** Default CV file name (without extension), e.g. "Ayesha_Khan_CV". */
+export function defaultCvPdfFilename(cv: CVData): string {
+  const name = cv.personal.fullName.trim();
+  return name ? `${sanitizeFilename(name, 'EuroResume')}_CV` : 'EuroResume_CV';
+}
+
+/** Default cover-letter file name (without extension). */
+export function defaultCoverLetterPdfFilename(cv: CVData, letter: CoverLetterData): string {
+  const applicantName =
+    (letter.cvSource === 'upload' ? letter.uploadedApplicantName.trim() : '') ||
+    cv.personal.fullName.trim();
+  return applicantName
+    ? `${sanitizeFilename(applicantName, 'EuroResume')}_Cover_Letter`
+    : 'EuroResume_Cover_Letter';
+}
+
+/** Turn whatever the user typed into a safe "<name>.pdf" file name. */
+export function resolvePdfFilename(requested: string | undefined, fallbackBase: string): string {
+  return `${sanitizeFilename(requested ?? '', fallbackBase)}.pdf`;
+}
+
+export function downloadCvPdf(cv: CVData, requestedFilename?: string): void {
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
   const pageWidth = 210;
   const pageHeight = 297;
@@ -371,11 +395,14 @@ export function downloadCvPdf(cv: CVData): void {
     renderSection(sectionId);
   }
 
-  const filename = `${sanitizeFilename(cv.personal.fullName, 'EuroResume_CV')}_CV.pdf`;
-  doc.save(filename);
+  doc.save(resolvePdfFilename(requestedFilename, defaultCvPdfFilename(cv)));
 }
 
-export function downloadCoverLetterPdf(cv: CVData, letter: CoverLetterData): void {
+export function downloadCoverLetterPdf(
+  cv: CVData,
+  letter: CoverLetterData,
+  requestedFilename?: string
+): void {
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
   const pageWidth = 210;
   const pageHeight = 297;
@@ -485,6 +512,7 @@ export function downloadCoverLetterPdf(cv: CVData, letter: CoverLetterData): voi
   doc.setFont('helvetica', 'bold');
   doc.text(applicantName, margin, y);
 
-  const filename = `${sanitizeFilename(applicantName, 'EuroResume')}_Cover_Letter.pdf`;
-  doc.save(filename);
+  doc.save(
+    resolvePdfFilename(requestedFilename, defaultCoverLetterPdfFilename(cv, letter))
+  );
 }
