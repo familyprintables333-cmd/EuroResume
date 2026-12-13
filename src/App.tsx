@@ -292,12 +292,12 @@ export default function App() {
     navigate('cv-builder');
   };
 
-  const navItems: { key: PageKey; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-    { key: 'home', label: 'Home', icon: Home },
-    { key: 'cv-builder', label: 'CV Builder', icon: FileText },
-    { key: 'cover-letter', label: 'Cover Letter', icon: Mail },
-    { key: 'word-templates', label: 'Word Templates', icon: LayoutTemplate },
-    { key: 'my-documents', label: 'My Documents', icon: FolderOpen },
+  const navItems: { key: PageKey; label: string; mobileLabel: string; icon: React.ComponentType<{ className?: string }> }[] = [
+    { key: 'home', label: 'Home', mobileLabel: 'Home', icon: Home },
+    { key: 'cv-builder', label: 'CV Builder', mobileLabel: 'CV Builder', icon: FileText },
+    { key: 'cover-letter', label: 'Cover Letter', mobileLabel: 'Cover', icon: Mail },
+    { key: 'word-templates', label: 'Word Templates', mobileLabel: 'Templates', icon: LayoutTemplate },
+    { key: 'my-documents', label: 'My Documents', mobileLabel: 'Documents', icon: FolderOpen },
   ];
 
   return (
@@ -530,19 +530,19 @@ export default function App() {
         className="fixed right-0 bottom-0 left-0 z-30 border-t border-slate-200 bg-white md:hidden no-print"
       >
         <div className="grid h-14 grid-cols-5">
-          {navItems.map(({ key, label, icon: Icon }) => {
+          {navItems.map(({ key, label, mobileLabel, icon: Icon }) => {
             const active = page === key;
             return (
               <button
                 key={key}
                 type="button"
                 onClick={() => navigate(key)}
-                className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors ${
+                className={`flex min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 text-[10px] leading-none font-semibold transition-colors ${
                   active ? 'text-[#0EA5E9]' : 'text-slate-600 hover:text-[#0B2A4A]'
                 }`}
               >
                 <Icon className={`h-4 w-4 ${active ? 'text-[#0EA5E9]' : 'text-[#184A76]'}`} />
-                <span className="truncate">{label}</span>
+                <span className="max-w-full truncate whitespace-nowrap" aria-label={label}>{mobileLabel}</span>
               </button>
             );
           })}

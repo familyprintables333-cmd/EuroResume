@@ -6,18 +6,43 @@ import { FooterBannerAd } from './AdMobComponents';
 function MiniPreview({ t }: { t: WordTemplate }) {
   const primary = `#${t.primary}`;
   const accent = `#${t.accent}`;
-  const lines = (widths: string[], color = '#CBD5E1') =>
-    widths.map((w, i) => (
-      <div key={i} className="h-1 rounded-full" style={{ width: w, backgroundColor: color }} />
-    ));
+  const heading = (text: string) => (
+    <p className="text-[6.5px] leading-tight font-bold tracking-wide uppercase" style={{ color: primary }}>
+      {text}
+    </p>
+  );
+  const text = (value: string) => <p className="text-[6px] leading-[1.35] text-slate-600">{value}</p>;
   const body = (
-    <div className="flex-1 space-y-1.5 p-2.5">
-      <div className="h-1.5 w-2/5 rounded-full" style={{ backgroundColor: primary }} />
-      {lines(['92%', '84%', '88%'])}
-      <div className="h-1.5 w-1/3 rounded-full pt-1" style={{ backgroundColor: accent }} />
-      {lines(['90%', '76%', '82%', '64%'])}
-      <div className="h-1.5 w-2/5 rounded-full" style={{ backgroundColor: primary }} />
-      {lines(['86%', '70%'])}
+    <div className="min-w-0 flex-1 space-y-1 p-2">
+      <div>
+        {heading('Summary')}
+        {text('Caring teacher with 5 years of classroom experience and strong parent communication.')}
+      </div>
+      <div>
+        {heading('Experience')}
+        {text('Primary Teacher, Sunrise School (2021–Present) — planned lessons for 28 pupils.')}
+      </div>
+      <div>
+        {heading('Education')}
+        {text('B.Ed, University of Education (2016–2020)')}
+      </div>
+      <div>
+        {heading('Skills')}
+        {text('Lesson planning · Phonics · Classroom management')}
+      </div>
+    </div>
+  );
+  const nameBlock = (dark: boolean, centered = false) => (
+    <div className={centered ? 'text-center' : ''}>
+      <p className={`text-[10px] leading-tight font-bold ${dark ? 'text-white' : ''}`} style={dark ? undefined : { color: primary }}>
+        Ayesha Khan
+      </p>
+      <p className="text-[6.5px] leading-tight font-semibold" style={{ color: accent }}>
+        Primary School Teacher
+      </p>
+      <p className={`mt-0.5 text-[5.5px] leading-tight ${dark ? 'text-white/80' : 'text-slate-500'}`}>
+        ayesha.khan@email.com · +92 300 1234567 · Lahore
+      </p>
     </div>
   );
   return (
@@ -28,39 +53,38 @@ function MiniPreview({ t }: { t: WordTemplate }) {
     >
       {t.layout === 'sidebar' && (
         <>
-          <div className="flex w-1/3 flex-col gap-1.5 p-2.5" style={{ backgroundColor: primary }}>
-            <div className="h-2 w-4/5 rounded-full bg-white" />
-            <div className="h-1.5 w-3/5 rounded-full" style={{ backgroundColor: accent }} />
-            <div className="mt-2 space-y-1">{lines(['85%', '70%', '78%'], 'rgba(255,255,255,0.65)')}</div>
-            <div className="mt-2 space-y-1">{lines(['80%', '66%'], 'rgba(255,255,255,0.65)')}</div>
+          <div className="flex w-[38%] shrink-0 flex-col gap-1.5 p-2" style={{ backgroundColor: primary }}>
+            {nameBlock(true)}
+            <div>
+              <p className="text-[6.5px] font-bold tracking-wide text-white uppercase">Skills</p>
+              <p className="text-[6px] leading-[1.35] text-white/85">Phonics, planning, assessment</p>
+            </div>
+            <div>
+              <p className="text-[6.5px] font-bold tracking-wide text-white uppercase">Languages</p>
+              <p className="text-[6px] leading-[1.35] text-white/85">English, Urdu</p>
+            </div>
           </div>
           {body}
         </>
       )}
       {(t.layout === 'topbar' || t.layout === 'bold') && (
         <div className="flex w-full flex-col">
-          <div className="space-y-1.5 p-2.5" style={{ backgroundColor: primary }}>
-            <div className={`rounded-full bg-white ${t.layout === 'bold' ? 'h-2.5 w-3/5' : 'h-2 w-1/2'}`} />
-            <div className="h-1.5 w-2/5 rounded-full" style={{ backgroundColor: accent }} />
+          <div className="p-2" style={{ backgroundColor: primary }}>
+            {nameBlock(true)}
           </div>
           {body}
         </div>
       )}
       {t.layout === 'centered' && (
         <div className="flex w-full flex-col">
-          <div className="flex flex-col items-center gap-1.5 p-2.5">
-            <div className="h-2 w-1/2 rounded-full" style={{ backgroundColor: primary }} />
-            <div className="h-1.5 w-1/3 rounded-full" style={{ backgroundColor: accent }} />
-            <div className="h-1 w-3/5 rounded-full bg-slate-300" />
-          </div>
+          <div className="p-2 pb-0">{nameBlock(false, true)}</div>
           {body}
         </div>
       )}
       {t.layout === 'minimal' && (
         <div className="flex w-full flex-col">
-          <div className="space-y-1.5 p-2.5">
-            <div className="h-2 w-1/2 rounded-full" style={{ backgroundColor: primary }} />
-            <div className="h-1 w-full rounded-full" style={{ backgroundColor: accent }} />
+          <div className="p-2 pb-1" style={{ borderBottom: `2px solid ${accent}` }}>
+            {nameBlock(false)}
           </div>
           {body}
         </div>
