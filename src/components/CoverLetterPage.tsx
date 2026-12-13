@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import mammoth from 'mammoth';
 import {
   AlertCircle,
   BookmarkCheck,
+  Check,
   CheckCircle2,
+  Copy,
   Download,
   FileEdit,
   FileText,
@@ -19,6 +20,8 @@ import type {
   CoverLetterTone,
   CVData,
 } from '../types/resume';
+import { generateCoverLetterInBrowser } from '../utils/coverLetterGenerator';
+import { extractCvFileInBrowser } from '../utils/cvFileExtractor';
 import { getUserLocalDate, stripBracketPlaceholders } from '../utils/cvHelpers';
 import { FooterBannerAd } from './AdMobComponents';
 
@@ -36,13 +39,16 @@ interface CoverLetterPageProps {
 const TONES: CoverLetterTone[] = ['Professional', 'Warm', 'Confident'];
 const LENGTHS: CoverLetterLength[] = ['Short', 'Standard', 'Detailed'];
 
-function arrayBufferToBase64(buffer: ArrayBuffer): string {
-  const bytes = new Uint8Array(buffer);
-  let binary = '';
-  for (let i = 0; i < bytes.byteLength; i += 1) {
-    binary += String.fromCharCode(bytes[i]);
+function toFriendlyUserError(err: unknown, fallback: string): string {
+  if (!(err instanceof Error)) return fallback;
+  const msg = err.message.trim();
+  if (
+    !msg ||
+    /json|unexpected token|syntaxerror|typeerror|network|fetch|worker|undefined|null/i.test(msg)
+  ) {
+    return fallback;
   }
-  return btoa(binary);
+  return msg;
 }
 
 export function CoverLetterPage({
@@ -58,6 +64,7 @@ export function CoverLetterPage({
   const [drafting, setDrafting] = useState(false);
   const [extractingFile, setExtractingFile] = useState(false);
   const [draftError, setDraftError] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
 
   const isUploaded = letter.cvSource === 'upload';
@@ -84,72 +91,34 @@ export function CoverLetterPage({
     setExtractingFile(true);
 
     try {
-      const lower = file.name.toLowerCase();
-      if (lower.endsWith('.docx')) {
-        const buffer = await file.arrayBuffer();
-        const result = await mammoth.extractRawText({ arrayBuffer: buffer });
-        onChange({
-          ...letter,
-          cvSource: 'upload',
-          uploadedFileName: file.name,
-          uploadedCvText: result.value.trim(),
-        });
-      } else if (lower.endsWith('.txt')) {
-        const text = await file.text();
-        onChange({
-          ...letter,
-          cvSource: 'upload',
-          uploadedFileName: file.name,
-          uploadedCvText: text.trim(),
-        });
-      } else if (lower.endsWith('.pdf') || file.type === 'application/pdf') {
-        if (file.size > 6 * 1024 * 1024) {
-          throw new Error('Please upload a PDF smaller than 6 MB.');
-        }
-        const buffer = await file.arrayBuffer();
-        const base64Data = arrayBufferToBase64(buffer);
-        const res = await fetch('/api/extract-cv-text', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            fileName: file.name,
-            mimeType: 'application/pdf',
-            base64Data,
-          }),
-        });
-        const data = (await res.json()) as {
-          error?: string;
-          text?: string;
-          fullName?: string;
-          city?: string;
-          country?: string;
-        };
-        if (!res.ok) {
-          throw new Error(data.error || 'Could not read PDF file.');
-        }
-        onChange({
-          ...letter,
-          cvSource: 'upload',
-          uploadedFileName: file.name,
-          uploadedCvText: (data.text || '').trim(),
-          uploadedApplicantName: data.fullName || letter.uploadedApplicantName,
-          uploadedApplicantCity: data.city || letter.uploadedApplicantCity,
-          uploadedApplicantCountry: data.country || letter.uploadedApplicantCountry,
-        });
-      } else {
-        throw new Error('Please upload a PDF, DOCX, or TXT CV file.');
-      }
+      const extracted = await extractCvFileInBrowser(file);
+      onChange({
+        ...letter,
+        cvSource: 'upload',
+        uploadedFileName: file.name,
+        uploadedCvText: extracted.text,
+        uploadedApplicantName: extracted.fullName || letter.uploadedApplicantName,
+        uploadedApplicantCity: extracted.city || letter.uploadedApplicantCity,
+        uploadedApplicantCountry: extracted.country || letter.uploadedApplicantCountry,
+      });
     } catch (err) {
-      setDraftError(err instanceof Error ? err.message : 'Unable to read uploaded CV file.');
+      setDraftError(
+        toFriendlyUserError(
+          err,
+          'We could not read that CV file. Please try another PDF, DOCX, or TXT file, or switch to Built in EuroResume.'
+        )
+      );
     } finally {
       setExtractingFile(false);
     }
   };
 
-  const handleDraftLetter = async () => {
+  const handleDraftLetter = () => {
     setDraftError(null);
     if (isUploaded && !letter.uploadedCvText.trim()) {
-      setDraftError('Please upload your PDF or DOCX CV file first, or switch to Built in EuroResume.');
+      setDraftError(
+        'Please upload your PDF, DOCX, or TXT CV file first, or switch to Built in EuroResume.'
+      );
       return;
     }
 
@@ -157,70 +126,96 @@ export function CoverLetterPage({
     const localDateOnce = getUserLocalDate();
 
     try {
-      const response = await fetch('/api/generate-cover-letter', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          clientLocalDate: localDateOnce,
-          cvSource: letter.cvSource,
-          uploadedCvText: isUploaded ? letter.uploadedCvText : undefined,
-          cvData: !isUploaded
-            ? {
-                fullName: cv.personal.fullName,
-                jobTitle: cv.personal.jobTitle,
-                city: cv.personal.city,
-                country: cv.personal.country,
-                summary: cv.summary,
-                experience: cv.experience,
-                education: cv.education,
-                languages: cv.languages,
-                skills: cv.skills,
-                certifications: cv.certifications,
-              }
-            : undefined,
-          jobDetails: {
-            jobTitle: letter.jobTitle,
-            companyName: letter.companyName,
-            recipientName: letter.recipientName,
-            jobCity: letter.jobCity,
-            jobCountry: letter.jobCountry,
-            tone: letter.tone,
-            length: letter.length,
-            noticePeriod: letter.noticePeriod,
-            relocationNote: letter.relocationNote,
-          },
-        }),
+      const generated = generateCoverLetterInBrowser({
+        cvSource: letter.cvSource,
+        cv,
+        uploadedCvText: letter.uploadedCvText,
+        jobTitle: letter.jobTitle,
+        companyName: letter.companyName,
+        recipientName: letter.recipientName,
+        jobCity: letter.jobCity,
+        jobCountry: letter.jobCountry,
+        tone: letter.tone,
+        length: letter.length,
+        noticePeriod: letter.noticePeriod,
+        relocationNote: letter.relocationNote,
+        clientLocalDate: localDateOnce,
       });
-
-      const payload = (await response.json()) as {
-        error?: string;
-        letterDate?: string;
-        subject?: string;
-        salutation?: string;
-        body?: string;
-        closing?: string;
-      };
-
-      if (!response.ok) {
-        throw new Error(payload.error || 'Could not draft cover letter right now.');
-      }
 
       onChange({
         ...letter,
-        letterDate: payload.letterDate || localDateOnce,
-        subject: stripBracketPlaceholders(payload.subject || letter.subject),
-        salutation: stripBracketPlaceholders(payload.salutation || 'Dear Hiring Team,'),
-        body: stripBracketPlaceholders(payload.body || ''),
-        closing: stripBracketPlaceholders(payload.closing || 'Sincerely,'),
+        letterDate: generated.letterDate,
+        subject: generated.subject,
+        salutation: generated.salutation,
+        body: generated.body,
+        closing: generated.closing,
       });
-    } catch (error) {
+    } catch (err) {
       setDraftError(
-        error instanceof Error
-          ? error.message
-          : 'Unable to prepare draft. You can edit the letter directly below.'
+        toFriendlyUserError(
+          err,
+          'Unable to prepare the cover letter draft right now. You can edit the letter directly below.'
+        )
       );
     } finally {
       setDrafting(false);
+    }
+  };
+
+  const buildPlainTextLetter = (): string => {
+    const lines: string[] = [applicantName];
+    if (applicantLocation) lines.push(applicantLocation);
+    if (!isUploaded && (cv.personal.email.trim() || cv.personal.phone.trim())) {
+      lines.push([cv.personal.email.trim(), cv.personal.phone.trim()].filter(Boolean).join(' · '));
+    }
+    lines.push('');
+    lines.push(letter.letterDate);
+
+    if (letter.recipientName.trim() || letter.companyName.trim() || recipientLocation) {
+      lines.push('');
+      if (letter.recipientName.trim()) lines.push(letter.recipientName.trim());
+      if (letter.companyName.trim()) lines.push(letter.companyName.trim());
+      if (recipientLocation) lines.push(recipientLocation);
+    }
+
+    const cleanSubject = stripBracketPlaceholders(letter.subject);
+    if (cleanSubject) {
+      lines.push('');
+      lines.push(`Subject: ${cleanSubject}`);
+    }
+
+    lines.push('');
+    lines.push(stripBracketPlaceholders(letter.salutation) || 'Dear Hiring Team,');
+    lines.push('');
+    lines.push(stripBracketPlaceholders(letter.body));
+    lines.push('');
+    lines.push(stripBracketPlaceholders(letter.closing) || 'Sincerely,');
+    lines.push(applicantName);
+
+    return lines.join('\n').trim();
+  };
+
+  const handleCopyLetter = async () => {
+    setDraftError(null);
+    const fullText = buildPlainTextLetter();
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(fullText);
+      } else {
+        const helper = document.createElement('textarea');
+        helper.value = fullText;
+        helper.setAttribute('readonly', 'true');
+        helper.style.position = 'fixed';
+        helper.style.opacity = '0';
+        document.body.appendChild(helper);
+        helper.select();
+        document.execCommand('copy');
+        document.body.removeChild(helper);
+      }
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2200);
+    } catch {
+      setDraftError('Could not copy automatically. Please select the text in the letter box to copy.');
     }
   };
 
@@ -253,6 +248,23 @@ export function CoverLetterPage({
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => void handleCopyLetter()}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-[#0B2A4A] hover:bg-slate-50 whitespace-nowrap shrink-0"
+          >
+            {copied ? (
+              <>
+                <Check className="h-3.5 w-3.5 text-emerald-600" />
+                <span>Copied</span>
+              </>
+            ) : (
+              <>
+                <Copy className="h-3.5 w-3.5 text-[#184A76]" />
+                <span>Copy Letter</span>
+              </>
+            )}
+          </button>
           <button
             type="button"
             onClick={handleSaveClick}
@@ -456,7 +468,7 @@ export function CoverLetterPage({
               <button
                 type="button"
                 disabled={drafting}
-                onClick={() => void handleDraftLetter()}
+                onClick={handleDraftLetter}
                 className="inline-flex items-center gap-2 rounded-lg bg-[#184A76] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#0B2A4A] disabled:opacity-60 whitespace-nowrap shrink-0"
               >
                 {drafting ? (

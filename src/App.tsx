@@ -475,20 +475,44 @@ export default function App() {
       </main>
 
       {/* Zeenix Technologies Footer */}
-      <footer className="border-t border-slate-200 bg-white py-8 text-xs text-slate-600 no-print">
-        <div className="mx-auto flex max-w-7xl flex-col items-center gap-3 px-4 text-center sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            <EuroResumeLogo size={24} />
-            <span aria-hidden="true">·</span>
-            <span>Europass-style CV Builder &amp; Cover Letter Generator</span>
+      <footer className="border-t border-slate-200 bg-white py-10 text-xs text-slate-600 no-print">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col justify-between gap-6 border-b border-slate-200 pb-6 md:flex-row md:items-center">
+            <div className="flex flex-col items-start gap-2">
+              <EuroResumeLogo size={30} />
+              <p className="max-w-md text-xs leading-relaxed text-slate-600">
+                Free Europass-style CV builder and cover letter studio designed for Europe and the Gulf.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-6 text-xs font-semibold text-[#184A76]">
+              <a
+                href="/privacy.html"
+                className="transition-colors hover:text-[#0EA5E9] hover:underline"
+              >
+                Privacy Policy
+              </a>
+              <a
+                href="/terms.html"
+                className="transition-colors hover:text-[#0EA5E9] hover:underline"
+              >
+                Terms &amp; Conditions
+              </a>
+            </div>
           </div>
-          <div className="space-y-1">
-            <p className="font-medium text-[#0B2A4A]">
-              © 2026 Zeenix Technologies — Innovating Beyond Limits.
+
+          <div className="mt-5 flex flex-col gap-3 text-center md:flex-row md:items-center md:justify-between md:text-left">
+            <p className="max-w-xl text-[11px] leading-relaxed text-slate-500">
+              EuroResume is an independent app. It is not official Europass and is not affiliated with Europass or the European Union; it creates Europass-style documents.
             </p>
-            <p className="text-slate-500">
-              Worldwide: United States of America, United Kingdom, Canada, Australia, Brazil, Turkey.
-            </p>
+            <div className="space-y-1 shrink-0 md:text-right">
+              <p className="font-medium text-[#0B2A4A]">
+                © 2026 Zeenix Technologies — Innovating Beyond Limits.
+              </p>
+              <p className="text-[11px] text-slate-500">
+                Worldwide: United States of America, United Kingdom, Canada, Australia, Brazil, Turkey.
+              </p>
+            </div>
           </div>
         </div>
       </footer>
