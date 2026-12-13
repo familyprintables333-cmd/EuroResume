@@ -10,9 +10,10 @@
     />
     <meta name="theme-color" content="#0B2A4A" />
     <meta name="admob-app-id" content="ca-app-pub-2332538779918147~6307404260" />
-    <link rel="canonical" href="https://euroresume.app/" />
+    <link rel="canonical" href="https://euroresume.vercel.app/" />
     <link rel="icon" type="image/jpeg" href="/euroresume-logo.jpg" />
     <link rel="apple-touch-icon" href="/euroresume-logo.jpg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="EuroResume" />
@@ -24,7 +25,7 @@
       property="og:description"
       content="Create a Europass-style CV and tailored cover letter for jobs in Europe and the Gulf. Build, preview, and download free PDFs with no sign-in required."
     />
-    <meta property="og:url" content="https://euroresume.app/" />
+    <meta property="og:url" content="https://euroresume.vercel.app/" />
     <meta property="og:image" content="/euroresume-logo.jpg" />
     <meta property="og:image:alt" content="EuroResume logo" />
 
@@ -89,5 +90,10 @@
       </main>
     </noscript>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+      }
+    </script>
   </body>
 </html>

@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.zeenix.euroresume",
+    "sha256_cert_fingerprints": ["14:3A:9E:E3:1D:15:0D:FC:D8:4D:5C:7C:98:37:EC:80:BC:A4:C9:09:C7:1A:19:07:33:CB:53:B1:B8:D4:9D:BC"]
+  }
+}]
