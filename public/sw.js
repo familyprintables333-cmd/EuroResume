@@ -1,4 +1,4 @@
-const CACHE = 'euroresume-v1';
+const CACHE = 'euroresume-v2';
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/'])).then(() => self.skipWaiting()));
 });
@@ -10,6 +10,9 @@ self.addEventListener('activate', (e) => {
 });
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
+  // Never intercept file downloads; let the browser download manager
+  // handle .docx/.pdf files directly.
+  if (/\.(docx|pdf)$/i.test(new URL(e.request.url).pathname)) return;
   e.respondWith(
     fetch(e.request).catch(() => caches.match(e.request).then((r) => r || caches.match('/')))
   );

@@ -1,6 +1,12 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { CheckCircle2, Download, FileText, Search } from 'lucide-react';
-import { WORD_TEMPLATES, WORD_TEMPLATE_CATEGORIES, type WordTemplate } from '../data/wordTemplates';
+import {
+  WORD_TEMPLATES,
+  WORD_TEMPLATE_CATEGORIES,
+  wordTemplateFileName,
+  wordTemplateFileUrl,
+  type WordTemplate,
+} from '../data/wordTemplates';
 import { FooterBannerAd } from './AdMobComponents';
 
 function MiniPreview({ t }: { t: WordTemplate }) {
@@ -93,12 +99,20 @@ function MiniPreview({ t }: { t: WordTemplate }) {
   );
 }
 
-export function WordTemplatesPage() {
+interface WordTemplatesPageProps {
+  /** Opens the rewarded-ad gate; startDownload runs after the ad (or its
+   * fallback timer), onCancel runs if the user closes the gate. */
+  onRequestDownload: (startDownload: () => void, onCancel: () => void) => void;
+}
+
+export function WordTemplatesPage({ onRequestDownload }: WordTemplatesPageProps) {
   const [category, setCategory] = useState<string>('All');
   const [query, setQuery] = useState('');
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [downloadedId, setDownloadedId] = useState<string | null>(null);
+  const [readyTemplate, setReadyTemplate] = useState<WordTemplate | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const readyRef = useRef<HTMLDivElement | null>(null);
 
   const visible = useMemo(
     () =>
@@ -111,18 +125,37 @@ export function WordTemplatesPage() {
     [category, query],
   );
 
-  const handleDownload = async (t: WordTemplate) => {
+  const startFileDownload = (t: WordTemplate) => {
+    // Real same-origin .docx file (generated at build time), not an
+    // in-browser blob: blob downloads are silently dropped inside some
+    // installed-app shells, so the file never reached the phone.
+    const a = document.createElement('a');
+    a.href = wordTemplateFileUrl(t);
+    a.download = wordTemplateFileName(t);
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  };
+
+  const handleDownload = (t: WordTemplate) => {
     setError(null);
     setDownloadingId(t.id);
-    try {
-      const { downloadWordTemplate } = await import('../utils/wordTemplateDocx');
-      await downloadWordTemplate(t);
-      setDownloadedId(t.id);
-    } catch {
-      setError('Sorry, that template could not be prepared. Please try again.');
-    } finally {
-      setDownloadingId(null);
-    }
+    onRequestDownload(
+      () => {
+        // Rewarded ad finished (or fallback timer fired): start the
+        // download automatically and keep a visible tap-to-download link,
+        // because a phone may block an automatic download that was not
+        // started by a direct tap.
+        setReadyTemplate(t);
+        startFileDownload(t);
+        setDownloadedId(t.id);
+        setDownloadingId(null);
+        requestAnimationFrame(() => {
+          readyRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+      },
+      () => setDownloadingId(null),
+    );
   };
 
   return (
@@ -181,6 +214,31 @@ export function WordTemplatesPage() {
           )}
         </div>
 
+        {readyTemplate && (
+          <div
+            ref={readyRef}
+            className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-center"
+            aria-live="polite"
+          >
+            <p className="flex items-center justify-center gap-2 font-display text-base font-bold text-emerald-900">
+              <CheckCircle2 className="h-5 w-5 text-emerald-600" />
+              Your template is ready: {readyTemplate.name}
+            </p>
+            <p className="mx-auto mt-1 max-w-md text-sm text-emerald-800">
+              The download should start automatically and save in your Downloads folder. If it did
+              not start, tap the button below.
+            </p>
+            <a
+              href={wordTemplateFileUrl(readyTemplate)}
+              download={wordTemplateFileName(readyTemplate)}
+              className="mt-3 inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-emerald-500"
+            >
+              <Download className="h-4 w-4" />
+              <span>Tap to download {wordTemplateFileName(readyTemplate)}</span>
+            </a>
+          </div>
+        )}
+
         <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {visible.map((t) => (
             <article
@@ -195,7 +253,7 @@ export function WordTemplatesPage() {
               <p className="mt-1 flex-1 text-xs leading-relaxed text-slate-600">{t.description}</p>
               <button
                 type="button"
-                onClick={() => void handleDownload(t)}
+                onClick={() => handleDownload(t)}
                 disabled={downloadingId === t.id}
                 className="mt-4 inline-flex items-center justify-center gap-2 rounded-lg bg-[#0EA5E9] px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-sky-400 disabled:opacity-60"
               >

@@ -131,7 +131,7 @@ export function FooterBannerAd() {
   );
 }
 
-export type RewardedActionType = 'cv-pdf' | 'cover-letter-pdf' | 'save-account';
+export type RewardedActionType = 'cv-pdf' | 'cover-letter-pdf' | 'save-account' | 'word-template';
 
 interface RewardedAdModalProps {
   actionType: RewardedActionType | null;
@@ -194,7 +194,9 @@ export function RewardedAdModal({ actionType, onClose, onProceed }: RewardedAdMo
       ? 'Watch a short ad to download your CV free.'
       : actionType === 'cover-letter-pdf'
         ? 'Watch a short ad to download your cover letter free.'
-        : 'Watch a short ad to save your document to your account free.';
+        : actionType === 'word-template'
+          ? 'Watch a short ad to download your Word template free.'
+          : 'Watch a short ad to save your document to your account free.';
 
   const startAdFlow = async () => {
     setPhase('watching');

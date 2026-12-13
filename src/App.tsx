@@ -122,6 +122,7 @@ export default function App() {
 
   const [rewardedAction, setRewardedAction] = useState<RewardedActionType | null>(null);
   const [pendingActionCallback, setPendingActionCallback] = useState<(() => void) | null>(null);
+  const [pendingCancelCallback, setPendingCancelCallback] = useState<(() => void) | null>(null);
 
   useEffect(() => {
     try {
@@ -211,21 +212,26 @@ export default function App() {
     setSaveMessage(null);
   };
 
-  const openRewardedGate = (type: RewardedActionType, callback: () => void) => {
+  const openRewardedGate = (type: RewardedActionType, callback: () => void, onCancel?: () => void) => {
     setRewardedAction(type);
     setPendingActionCallback(() => callback);
+    setPendingCancelCallback(() => onCancel ?? null);
   };
 
   const handleRewardedProceed = useCallback(() => {
     const fn = pendingActionCallback;
     setRewardedAction(null);
     setPendingActionCallback(null);
+    setPendingCancelCallback(null);
     if (fn) fn();
   }, [pendingActionCallback]);
 
   const handleRewardedClose = () => {
+    const onCancel = pendingCancelCallback;
     setRewardedAction(null);
     setPendingActionCallback(null);
+    setPendingCancelCallback(null);
+    if (onCancel) onCancel();
   };
 
   const handleSaveCvToAccount = async (title: string) => {
@@ -436,7 +442,13 @@ export default function App() {
           />
         )}
 
-        {page === 'word-templates' && <WordTemplatesPage />}
+        {page === 'word-templates' && (
+          <WordTemplatesPage
+            onRequestDownload={(startDownload, onCancel) =>
+              openRewardedGate('word-template', startDownload, onCancel)
+            }
+          />
+        )}
 
         {page === 'my-documents' && (
           <SavedDocumentsPage

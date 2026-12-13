@@ -111,3 +111,16 @@ export const WORD_TEMPLATES: WordTemplate[] = WORD_TEMPLATE_CATEGORIES.flatMap((
     layout,
   })),
 );
+
+/** Real .docx files are generated into public/word-template-files/ at build
+ * time (scripts/generate-word-templates.ts) so downloads are ordinary file
+ * downloads. In-browser blob downloads are silently dropped by some
+ * installed-app (TWA) shells, which is why templates appeared not to
+ * download on phones. */
+export function wordTemplateFileName(t: WordTemplate): string {
+  return `${t.name.replace(/[^a-z0-9]+/gi, '-')}-CV-Template.docx`;
+}
+
+export function wordTemplateFileUrl(t: WordTemplate): string {
+  return `/word-template-files/${t.id}.docx`;
+}
