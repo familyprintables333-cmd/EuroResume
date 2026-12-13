@@ -475,14 +475,21 @@ export default function App() {
       </main>
 
       {/* Zeenix Technologies Footer */}
-      <footer className="border-t border-slate-200 bg-white py-6 text-xs text-slate-600 no-print">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 sm:flex-row sm:px-6 lg:px-8">
+      <footer className="border-t border-slate-200 bg-white py-8 text-xs text-slate-600 no-print">
+        <div className="mx-auto flex max-w-7xl flex-col items-center gap-3 px-4 text-center sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center justify-center gap-2">
             <EuroResumeLogo size={24} />
             <span aria-hidden="true">·</span>
             <span>Europass-style CV Builder &amp; Cover Letter Generator</span>
           </div>
-          <p className="font-medium text-[#0B2A4A]">Zeenix Technologies</p>
+          <div className="space-y-1">
+            <p className="font-medium text-[#0B2A4A]">
+              © 2026 Zeenix Technologies — Innovating Beyond Limits.
+            </p>
+            <p className="text-slate-500">
+              Worldwide: United States of America, United Kingdom, Canada, Australia, Brazil, Turkey.
+            </p>
+          </div>
         </div>
       </footer>
 
