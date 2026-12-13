@@ -513,6 +513,7 @@ export default function App() {
               EuroResume is an independent app. It is not official Europass and is not affiliated with Europass or the European Union; it creates Europass-style documents.
             </p>
             <div className="space-y-1 shrink-0 md:text-right">
+              <img src="https://snaptools-rho.vercel.app/assets/aistudio/zeenix-logo-circular-profile_8105af0f.png" alt="Zeenix Technologies" className="w-11 h-11 rounded-full object-cover mx-auto md:ml-auto md:mr-0 mb-1" />
               <p className="font-medium text-[#0B2A4A]">
                 © 2026 Zeenix Technologies — Innovating Beyond Limits.
               </p>
