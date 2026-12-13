@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { FileText, FolderOpen, Home, LogIn, LogOut, Mail } from 'lucide-react';
+import { FileText, FolderOpen, Home, LayoutTemplate, LogIn, LogOut, Mail } from 'lucide-react';
 import type { User } from 'firebase/auth';
 import type {
   CoverLetterData,
@@ -36,8 +36,9 @@ import { HomePage } from './components/HomePage';
 import { CvBuilderPage } from './components/CvBuilderPage';
 import { CoverLetterPage } from './components/CoverLetterPage';
 import { SavedDocumentsPage } from './components/SavedDocumentsPage';
+import { WordTemplatesPage } from './components/WordTemplatesPage';
 
-type PageKey = 'home' | 'cv-builder' | 'cover-letter' | 'my-documents';
+type PageKey = 'home' | 'cv-builder' | 'cover-letter' | 'word-templates' | 'my-documents';
 
 const CV_STORAGE_KEY = 'euroresume_cv_draft_v1';
 const CL_STORAGE_KEY = 'euroresume_cl_draft_v1';
@@ -45,6 +46,7 @@ const CL_STORAGE_KEY = 'euroresume_cl_draft_v1';
 function getPageFromPath(pathname: string): PageKey {
   if (pathname.startsWith('/cv-builder')) return 'cv-builder';
   if (pathname.startsWith('/cover-letter')) return 'cover-letter';
+  if (pathname.startsWith('/word-templates') || pathname.startsWith('/free-cv-templates')) return 'word-templates';
   if (pathname.startsWith('/my-documents') || pathname.startsWith('/saved')) return 'my-documents';
   return 'home';
 }
@@ -55,6 +57,8 @@ function getPathFromPage(page: PageKey): string {
       return '/cv-builder';
     case 'cover-letter':
       return '/cover-letter';
+    case 'word-templates':
+      return '/word-templates';
     case 'my-documents':
       return '/my-documents';
     default:
@@ -292,6 +296,7 @@ export default function App() {
     { key: 'home', label: 'Home', icon: Home },
     { key: 'cv-builder', label: 'CV Builder', icon: FileText },
     { key: 'cover-letter', label: 'Cover Letter', icon: Mail },
+    { key: 'word-templates', label: 'Word Templates', icon: LayoutTemplate },
     { key: 'my-documents', label: 'My Documents', icon: FolderOpen },
   ];
 
@@ -431,6 +436,8 @@ export default function App() {
           />
         )}
 
+        {page === 'word-templates' && <WordTemplatesPage />}
+
         {page === 'my-documents' && (
           <SavedDocumentsPage
             user={user}
@@ -517,12 +524,12 @@ export default function App() {
         </div>
       </footer>
 
-      {/* Bottom Navigation: exact 4 items (Home, CV Builder, Cover Letter, My Documents) */}
+      {/* Bottom Navigation: Home, CV Builder, Cover Letter, Word Templates, My Documents */}
       <nav
         aria-label="Bottom navigation"
         className="fixed right-0 bottom-0 left-0 z-30 border-t border-slate-200 bg-white md:hidden no-print"
       >
-        <div className="grid h-14 grid-cols-4">
+        <div className="grid h-14 grid-cols-5">
           {navItems.map(({ key, label, icon: Icon }) => {
             const active = page === key;
             return (

@@ -19,7 +19,7 @@ import gulfSeekersImg from '../assets/images/why_gulf_seekers_1797144171405.jpg'
 import { FooterBannerAd } from './AdMobComponents';
 
 interface HomePageProps {
-  onNavigate: (page: 'home' | 'cv-builder' | 'cover-letter' | 'my-documents') => void;
+  onNavigate: (page: 'home' | 'cv-builder' | 'cover-letter' | 'word-templates' | 'my-documents') => void;
   onSelectTemplate?: (templateId: CVTemplateId) => void;
   onLoadSampleAndOpenBuilder?: () => void;
 }
@@ -253,6 +253,35 @@ export function HomePage({ onNavigate }: HomePageProps) {
               );
             })}
           </div>
+        </section>
+
+
+        {/* Free Word Templates */}
+        <section className="mt-14 rounded-2xl border border-slate-200 bg-white p-6 sm:p-10">
+          <p className="text-xs font-bold tracking-wider text-[#0EA5E9] uppercase">Free CV Templates for MS Word</p>
+          <h2 className="mt-1 font-display text-2xl font-bold text-[#0B2A4A]">
+            50 Free Resume Templates You Can Edit in Word
+          </h2>
+          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-600">
+            Browse professional, modern, creative, executive, Europass-style, Gulf jobs, healthcare
+            and IT designs, then download a real editable Word file free of charge. It is the quickest
+            way to create your resume if you prefer editing offline, and every Euro resume template
+            pairs beautifully with a tailored cover letter from our resume maker.
+          </p>
+          <div className="mt-5 flex flex-wrap gap-2">
+            {['Professional', 'Modern', 'Creative', 'Executive', 'Europass-Style', 'Gulf Jobs', 'Healthcare', 'IT / Tech'].map((c) => (
+              <span key={c} className="rounded-full bg-[#F2F7FC] px-3 py-1 text-xs font-semibold text-[#184A76]">{c}</span>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('word-templates')}
+            className="mt-6 inline-flex items-center gap-2 rounded-lg bg-[#0EA5E9] px-6 py-3 text-sm font-bold text-white hover:bg-sky-400"
+          >
+            <FileText className="h-4 w-4" />
+            <span>Browse Free Word Templates</span>
+            <ArrowRight className="h-4 w-4" />
+          </button>
         </section>
 
         {/* 4. How It Works */}
