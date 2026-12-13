@@ -1,0 +1,6 @@
+{
+  "name": "EuroResume",
+  "description": "Free Europass-style CV builder and cover letter generator for Europe and the Gulf.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

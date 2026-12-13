@@ -1,0 +1,515 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { FileText, FolderOpen, Home, LogIn, LogOut, Mail } from 'lucide-react';
+import type { User } from 'firebase/auth';
+import type {
+  CoverLetterData,
+  CVData,
+  CVTemplateId,
+  SavedCoverLetterRecord,
+  SavedResumeRecord,
+} from './types/resume';
+import {
+  createEmptyCV,
+  createInitialCoverLetter,
+  createSampleCV,
+  getUserLocalDate,
+  normalizeCVData,
+} from './utils/cvHelpers';
+import { downloadCoverLetterPdf, downloadCvPdf } from './utils/pdfExport';
+import {
+  deleteCoverLetterFromCloud,
+  deleteResumeFromCloud,
+  loadUserDocuments,
+  saveCoverLetterToCloud,
+  saveResumeToCloud,
+  signInWithGoogle,
+  signOutAccount,
+  subscribeToAuth,
+} from './services/firebase';
+import {
+  AppOpenAdModal,
+  RewardedAdModal,
+  type RewardedActionType,
+} from './components/AdMobComponents';
+import { EuroResumeLogo } from './components/EuroResumeLogo';
+import { HomePage } from './components/HomePage';
+import { CvBuilderPage } from './components/CvBuilderPage';
+import { CoverLetterPage } from './components/CoverLetterPage';
+import { SavedDocumentsPage } from './components/SavedDocumentsPage';
+
+type PageKey = 'home' | 'cv-builder' | 'cover-letter' | 'my-documents';
+
+const CV_STORAGE_KEY = 'euroresume_cv_draft_v1';
+const CL_STORAGE_KEY = 'euroresume_cl_draft_v1';
+
+function getPageFromPath(pathname: string): PageKey {
+  if (pathname.startsWith('/cv-builder')) return 'cv-builder';
+  if (pathname.startsWith('/cover-letter')) return 'cover-letter';
+  if (pathname.startsWith('/my-documents') || pathname.startsWith('/saved')) return 'my-documents';
+  return 'home';
+}
+
+function getPathFromPage(page: PageKey): string {
+  switch (page) {
+    case 'cv-builder':
+      return '/cv-builder';
+    case 'cover-letter':
+      return '/cover-letter';
+    case 'my-documents':
+      return '/my-documents';
+    default:
+      return '/';
+  }
+}
+
+export default function App() {
+  const [page, setPage] = useState<PageKey>(() => getPageFromPath(window.location.pathname));
+
+  const [cvData, setCvData] = useState<CVData>(() => {
+    try {
+      const saved = localStorage.getItem(CV_STORAGE_KEY);
+      if (saved) {
+        return normalizeCVData(JSON.parse(saved) as Partial<CVData>);
+      }
+    } catch {
+      // Ignore parse errors
+    }
+    return createEmptyCV();
+  });
+
+  const [coverLetterData, setCoverLetterData] = useState<CoverLetterData>(() => {
+    const base = createInitialCoverLetter(createEmptyCV());
+    try {
+      const saved = localStorage.getItem(CL_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as Partial<CoverLetterData>;
+        const tone =
+          parsed.tone === 'Professional' || parsed.tone === 'Warm' || parsed.tone === 'Confident'
+            ? parsed.tone
+            : 'Professional';
+        const length =
+          parsed.length === 'Short' || parsed.length === 'Standard' || parsed.length === 'Detailed'
+            ? parsed.length
+            : 'Standard';
+        return {
+          ...base,
+          ...parsed,
+          tone,
+          length,
+          cvSource: parsed.cvSource === 'upload' ? 'upload' : 'builder',
+          letterDate: parsed.letterDate || getUserLocalDate(),
+        };
+      }
+    } catch {
+      // Ignore parse errors
+    }
+    return base;
+  });
+
+  const [activeResumeId, setActiveResumeId] = useState<string>(() => `cv_${Date.now()}`);
+  const [activeLetterId, setActiveLetterId] = useState<string>(() => `cl_${Date.now()}`);
+
+  const [user, setUser] = useState<User | null>(null);
+  const [docsLoading, setDocsLoading] = useState(false);
+  const [savedResumes, setSavedResumes] = useState<SavedResumeRecord[]>([]);
+  const [savedLetters, setSavedLetters] = useState<SavedCoverLetterRecord[]>([]);
+  const [saveMessage, setSaveMessage] = useState<string | null>(null);
+  const [authError, setAuthError] = useState<string | null>(null);
+
+  const [rewardedAction, setRewardedAction] = useState<RewardedActionType | null>(null);
+  const [pendingActionCallback, setPendingActionCallback] = useState<(() => void) | null>(null);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(CV_STORAGE_KEY, JSON.stringify(cvData));
+    } catch {
+      // Ignore storage limits
+    }
+  }, [cvData]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(CL_STORAGE_KEY, JSON.stringify(coverLetterData));
+    } catch {
+      // Ignore storage limits
+    }
+  }, [coverLetterData]);
+
+  useEffect(() => {
+    const canonicalUrl = `${window.location.origin}${window.location.pathname}`;
+    const canonicalEl = document.querySelector('link[rel="canonical"]');
+    if (canonicalEl) {
+      canonicalEl.setAttribute('href', canonicalUrl);
+    }
+    const ogUrlEl = document.querySelector('meta[property="og:url"]');
+    if (ogUrlEl) {
+      ogUrlEl.setAttribute('content', canonicalUrl);
+    }
+  }, [page]);
+
+  useEffect(() => {
+    const onPopState = () => {
+      setPage(getPageFromPath(window.location.pathname));
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const refreshCloudDocs = useCallback(async (uid: string) => {
+    setDocsLoading(true);
+    try {
+      const result = await loadUserDocuments(uid);
+      setSavedResumes(result.resumes);
+      setSavedLetters(result.coverLetters);
+    } catch (err) {
+      console.error('Could not load saved documents:', err);
+    } finally {
+      setDocsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    const unsubscribe = subscribeToAuth((nextUser) => {
+      setUser(nextUser);
+      if (nextUser) {
+        void refreshCloudDocs(nextUser.uid);
+      } else {
+        setSavedResumes([]);
+        setSavedLetters([]);
+      }
+    });
+    return unsubscribe;
+  }, [refreshCloudDocs]);
+
+  const navigate = (nextPage: PageKey) => {
+    setPage(nextPage);
+    setSaveMessage(null);
+    const targetPath = getPathFromPage(nextPage);
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({}, '', targetPath);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleSignIn = async () => {
+    setAuthError(null);
+    try {
+      await signInWithGoogle();
+    } catch (err) {
+      setAuthError(
+        err instanceof Error ? err.message : 'Unable to complete sign-in. Please try again.'
+      );
+    }
+  };
+
+  const handleSignOut = async () => {
+    await signOutAccount();
+    setSaveMessage(null);
+  };
+
+  const openRewardedGate = (type: RewardedActionType, callback: () => void) => {
+    setRewardedAction(type);
+    setPendingActionCallback(() => callback);
+  };
+
+  const handleRewardedProceed = useCallback(() => {
+    const fn = pendingActionCallback;
+    setRewardedAction(null);
+    setPendingActionCallback(null);
+    if (fn) fn();
+  }, [pendingActionCallback]);
+
+  const handleRewardedClose = () => {
+    setRewardedAction(null);
+    setPendingActionCallback(null);
+  };
+
+  const handleSaveCvToAccount = async (title: string) => {
+    let activeUser = user;
+    if (!activeUser) {
+      try {
+        activeUser = await signInWithGoogle();
+      } catch (err) {
+        setAuthError(
+          err instanceof Error ? err.message : 'Sign-in was cancelled before saving.'
+        );
+        return;
+      }
+    }
+    const targetUser = activeUser;
+    openRewardedGate('save-account', () => {
+      void saveResumeToCloud(targetUser, activeResumeId, title, cvData)
+        .then((savedId) => {
+          setActiveResumeId(savedId);
+          setSaveMessage('CV saved to My Documents. You can access it anytime on any phone.');
+          void refreshCloudDocs(targetUser.uid);
+        })
+        .catch((err) => {
+          setAuthError(err instanceof Error ? err.message : 'Could not save CV to account.');
+        });
+    });
+  };
+
+  const handleSaveLetterToAccount = async (title: string) => {
+    let activeUser = user;
+    if (!activeUser) {
+      try {
+        activeUser = await signInWithGoogle();
+      } catch (err) {
+        setAuthError(
+          err instanceof Error ? err.message : 'Sign-in was cancelled before saving.'
+        );
+        return;
+      }
+    }
+    const targetUser = activeUser;
+    openRewardedGate('save-account', () => {
+      void saveCoverLetterToCloud(targetUser, activeLetterId, title, coverLetterData)
+        .then((savedId) => {
+          setActiveLetterId(savedId);
+          setSaveMessage(
+            'Cover letter saved to My Documents. You can download it again anytime on any phone.'
+          );
+          void refreshCloudDocs(targetUser.uid);
+        })
+        .catch((err) => {
+          setAuthError(
+            err instanceof Error ? err.message : 'Could not save cover letter to account.'
+          );
+        });
+    });
+  };
+
+  const handleSelectTemplate = (templateId: CVTemplateId) => {
+    setCvData((prev) => ({
+      ...prev,
+      templateId,
+    }));
+    navigate('cv-builder');
+  };
+
+  const navItems: { key: PageKey; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+    { key: 'home', label: 'Home', icon: Home },
+    { key: 'cv-builder', label: 'CV Builder', icon: FileText },
+    { key: 'cover-letter', label: 'Cover Letter', icon: Mail },
+    { key: 'my-documents', label: 'My Documents', icon: FolderOpen },
+  ];
+
+  return (
+    <div className="flex min-h-screen flex-col bg-[#F2F7FC] pb-16 text-[#0B2A4A] md:pb-0">
+      <AppOpenAdModal />
+
+      <RewardedAdModal
+        actionType={rewardedAction}
+        onClose={handleRewardedClose}
+        onProceed={handleRewardedProceed}
+      />
+
+      {/* Top Bar: 3-zone contract */}
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white no-print">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
+          <a
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              navigate('home');
+            }}
+            className="whitespace-nowrap shrink-0"
+          >
+            <EuroResumeLogo size={36} />
+          </a>
+
+          <nav
+            aria-label="Primary navigation"
+            className="hidden items-center gap-6 text-sm font-medium text-slate-600 md:flex"
+          >
+            {navItems.map(({ key, label }) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => navigate(key)}
+                className={`border-b-2 py-1 transition-colors whitespace-nowrap shrink-0 ${
+                  page === key
+                    ? 'border-[#0EA5E9] font-semibold text-[#0B2A4A]'
+                    : 'border-transparent hover:border-slate-300 hover:text-[#0B2A4A]'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </nav>
+
+          <div className="flex items-center gap-3 shrink-0">
+            {user ? (
+              <button
+                type="button"
+                onClick={() => void handleSignOut()}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-[#0B2A4A] hover:bg-slate-50 whitespace-nowrap shrink-0"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                <span>Sign Out</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => void handleSignIn()}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B2A4A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#184A76] whitespace-nowrap shrink-0"
+              >
+                <LogIn className="h-3.5 w-3.5 text-[#FFC94D]" />
+                <span>Sign In</span>
+              </button>
+            )}
+          </div>
+        </div>
+      </header>
+
+      {authError && (
+        <div className="mx-auto mt-4 w-full max-w-7xl px-4 sm:px-6 lg:px-8 no-print">
+          <div className="flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+            <span>{authError}</span>
+            <button
+              type="button"
+              onClick={() => setAuthError(null)}
+              className="text-xs font-semibold underline"
+            >
+              Dismiss
+            </button>
+          </div>
+        </div>
+      )}
+
+      <main className="flex-1">
+        {page === 'home' && (
+          <HomePage
+            onNavigate={navigate}
+            onSelectTemplate={handleSelectTemplate}
+            onLoadSampleAndOpenBuilder={() => {
+              const sample = createSampleCV();
+              setCvData(sample);
+              navigate('cv-builder');
+            }}
+          />
+        )}
+
+        {page === 'cv-builder' && (
+          <CvBuilderPage
+            cv={cvData}
+            onChange={setCvData}
+            onLoadSample={() => {
+              setCvData(createSampleCV());
+              setSaveMessage(null);
+            }}
+            onResetEmpty={() => {
+              setCvData(createEmptyCV());
+              setActiveResumeId(`cv_${Date.now()}`);
+              setSaveMessage(null);
+            }}
+            onRequestDownloadPdf={() =>
+              openRewardedGate('cv-pdf', () => downloadCvPdf(cvData))
+            }
+            onRequestSaveToAccount={(title) => void handleSaveCvToAccount(title)}
+            onNavigateCoverLetter={() => navigate('cover-letter')}
+            user={user}
+            saveStatusMessage={saveMessage}
+          />
+        )}
+
+        {page === 'cover-letter' && (
+          <CoverLetterPage
+            cv={cvData}
+            letter={coverLetterData}
+            onChange={setCoverLetterData}
+            onRequestDownloadPdf={() =>
+              openRewardedGate('cover-letter-pdf', () =>
+                downloadCoverLetterPdf(cvData, coverLetterData)
+              )
+            }
+            onRequestSaveToAccount={(title) => void handleSaveLetterToAccount(title)}
+            onSignIn={() => void handleSignIn()}
+            user={user}
+            saveStatusMessage={saveMessage}
+          />
+        )}
+
+        {page === 'my-documents' && (
+          <SavedDocumentsPage
+            user={user}
+            loading={docsLoading}
+            resumes={savedResumes}
+            coverLetters={savedLetters}
+            onSignIn={() => void handleSignIn()}
+            onLoadResume={(record) => {
+              setCvData(normalizeCVData(record.data));
+              setActiveResumeId(record.id);
+              navigate('cv-builder');
+            }}
+            onLoadCoverLetter={(record) => {
+              setCoverLetterData({
+                ...createInitialCoverLetter(cvData),
+                ...record.data,
+                letterDate: record.data.letterDate || getUserLocalDate(),
+              });
+              setActiveLetterId(record.id);
+              navigate('cover-letter');
+            }}
+            onDownloadResume={(record) =>
+              openRewardedGate('cv-pdf', () => downloadCvPdf(normalizeCVData(record.data)))
+            }
+            onDownloadCoverLetter={(record) =>
+              openRewardedGate('cover-letter-pdf', () =>
+                downloadCoverLetterPdf(cvData, record.data)
+              )
+            }
+            onDeleteResume={(id) => {
+              if (!user) return;
+              void deleteResumeFromCloud(user.uid, id).then(() => refreshCloudDocs(user.uid));
+            }}
+            onDeleteCoverLetter={(id) => {
+              if (!user) return;
+              void deleteCoverLetterFromCloud(user.uid, id).then(() =>
+                refreshCloudDocs(user.uid)
+              );
+            }}
+          />
+        )}
+      </main>
+
+      {/* Zeenix Technologies Footer */}
+      <footer className="border-t border-slate-200 bg-white py-6 text-xs text-slate-600 no-print">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 sm:flex-row sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <EuroResumeLogo size={24} />
+            <span aria-hidden="true">·</span>
+            <span>Europass-style CV Builder &amp; Cover Letter Generator</span>
+          </div>
+          <p className="font-medium text-[#0B2A4A]">Zeenix Technologies</p>
+        </div>
+      </footer>
+
+      {/* Bottom Navigation: exact 4 items (Home, CV Builder, Cover Letter, My Documents) */}
+      <nav
+        aria-label="Bottom navigation"
+        className="fixed right-0 bottom-0 left-0 z-30 border-t border-slate-200 bg-white md:hidden no-print"
+      >
+        <div className="grid h-14 grid-cols-4">
+          {navItems.map(({ key, label, icon: Icon }) => {
+            const active = page === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => navigate(key)}
+                className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors ${
+                  active ? 'text-[#0EA5E9]' : 'text-slate-600 hover:text-[#0B2A4A]'
+                }`}
+              >
+                <Icon className={`h-4 w-4 ${active ? 'text-[#0EA5E9]' : 'text-[#184A76]'}`} />
+                <span className="truncate">{label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+    </div>
+  );
+}
