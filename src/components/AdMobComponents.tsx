@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Play, ShieldCheck, X } from 'lucide-react';
 import {
   ADMOB_APP_ID,
@@ -142,26 +142,50 @@ interface RewardedAdModalProps {
 export function RewardedAdModal({ actionType, onClose, onProceed }: RewardedAdModalProps) {
   const [phase, setPhase] = useState<'prompt' | 'watching' | 'fallback' | 'done'>('prompt');
   const [secondsLeft, setSecondsLeft] = useState<number>(3);
+  const proceededRef = useRef(false);
+  const onProceedRef = useRef(onProceed);
+
+  useEffect(() => {
+    onProceedRef.current = onProceed;
+  });
+
+  // Fire the pending action exactly once, whichever path finishes first
+  // (countdown, native reward, fallback, or "Continue now").
+  const proceedOnce = useCallback(() => {
+    if (proceededRef.current) return;
+    proceededRef.current = true;
+    onProceedRef.current();
+  }, []);
 
   useEffect(() => {
     setPhase('prompt');
     setSecondsLeft(3);
+    proceededRef.current = false;
   }, [actionType]);
 
+  // Countdown only ticks / advances the phase. It must not own the proceed
+  // timer: changing phase re-runs this effect, and its cleanup would clear
+  // a timer scheduled here before it could fire (the "Ready" hang).
   useEffect(() => {
     if (phase !== 'watching') return;
     if (secondsLeft <= 0) {
       setPhase('done');
-      const timer = setTimeout(() => {
-        onProceed();
-      }, 300);
-      return () => clearTimeout(timer);
+      return;
     }
     const tick = setTimeout(() => {
       setSecondsLeft((s) => s - 1);
     }, 1000);
     return () => clearTimeout(tick);
-  }, [phase, secondsLeft, onProceed]);
+  }, [phase, secondsLeft]);
+
+  // Proceed from a dedicated effect keyed on the terminal phases, so the
+  // timer survives until it fires. Cleanup only runs if the modal is
+  // closed/reset first, in which case proceeding would be wrong anyway.
+  useEffect(() => {
+    if (phase !== 'done' && phase !== 'fallback') return;
+    const timer = setTimeout(proceedOnce, phase === 'done' ? 300 : 1200);
+    return () => clearTimeout(timer);
+  }, [phase, proceedOnce]);
 
   if (!actionType) return null;
 
@@ -175,18 +199,17 @@ export function RewardedAdModal({ actionType, onClose, onProceed }: RewardedAdMo
   const startAdFlow = async () => {
     setPhase('watching');
     const nativeResult = await triggerRewardedAd(ADMOB_REWARDED_UNIT);
+    // The countdown / "Continue now" may already have proceeded while the
+    // native call was in flight; don't reopen or re-fire the action.
+    if (proceededRef.current) return;
     if (nativeResult === 'rewarded') {
       setPhase('done');
-      onProceed();
       return;
     }
 
     const bridge = getNativeAdMobBridge();
     if (bridge) {
       setPhase('fallback');
-      setTimeout(() => {
-        onProceed();
-      }, 1200);
     }
   };
 
@@ -260,7 +283,7 @@ export function RewardedAdModal({ actionType, onClose, onProceed }: RewardedAdMo
             </p>
             <button
               type="button"
-              onClick={onProceed}
+              onClick={proceedOnce}
               className="mt-4 text-xs font-medium text-[#184A76] underline hover:text-[#0B2A4A]"
             >
               Continue now
