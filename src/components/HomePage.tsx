@@ -91,7 +91,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
             >
               <FileText className="h-4 w-4" />
               <span>Build Your CV</span>
-              <ArrowRight className="h-4 w-4" />
+              
             </button>
             <button
               type="button"
