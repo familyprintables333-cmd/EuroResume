@@ -1,7 +1,7 @@
 export const ADMOB_APP_ID = 'ca-app-pub-2332538779918147~6307404260';
 export const ADMOB_APP_OPEN_UNIT = 'ca-app-pub-2332538779918147/5007744974';
 export const ADMOB_BANNER_UNIT = 'ca-app-pub-2332538779918147/3694663305';
-export const ADMOB_REWARDED_UNIT = 'ca-app-pub-2332538779918147/3781634079'; export const ADMOB_INTERSTITIAL_UNIT = ''; // TODO: add the real AdMob interstitial unit ID here when created in AdMob.
+export const ADMOB_REWARDED_UNIT = 'ca-app-pub-2332538779918147/3781634079'; export const ADMOB_INTERSTITIAL_UNIT = 'ca-app-pub-2332538779918147/5371357429';
 
 export type AdLoadResult = 'filled' | 'unfilled';
 
