@@ -8,12 +8,10 @@ import {
   Download,
   Eye,
   EyeOff,
-  FilePlus2,
   Layers,
   List,
   ListOrdered,
   Plus,
-  RotateCcw,
   Trash2,
   Upload,
   X,
@@ -91,8 +89,6 @@ function ListToolbar({
 export function CvBuilderPage({
   cv,
   onChange,
-  onLoadSample,
-  onResetEmpty,
   onRequestDownloadPdf,
   onRequestSaveToAccount,
   onNavigateCoverLetter,
@@ -319,7 +315,7 @@ export function CvBuilderPage({
               Europass-Style CV Builder
             </h1>
             <p className="hidden text-xs text-slate-600 sm:block">
-              Free to build and download without signing in. Empty sections stay hidden automatically.
+              Build a polished European-style CV and download a clean A4 PDF. Empty sections stay hidden automatically.
             </p>
           </div>
 
@@ -332,22 +328,8 @@ export function CvBuilderPage({
               <Layers className="h-3.5 w-3.5 text-[#0EA5E9]" />
               <span>Sections (16)</span>
             </button>
-            <button
-              type="button"
-              onClick={onLoadSample}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0"
-            >
-              <FilePlus2 className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Load Sample</span>
-            </button>
-            <button
-              type="button"
-              onClick={onResetEmpty}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Clear</span>
-            </button>
+            
+            
             <button
               type="button"
               onClick={handleSaveClick}
