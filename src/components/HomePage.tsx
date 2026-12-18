@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  ArrowRight,
   Award,
   Briefcase,
   CheckCircle2,
@@ -105,7 +104,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
           </div>
 
           <div className="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-sky-200">
-            <span>No sign-in needed to build or download</span>
+            <span>Create a polished European-style CV and cover letter in minutes</span>
             <span aria-hidden="true">·</span>
             <span>Clean A4 PDF export</span>
             <span aria-hidden="true">·</span>
@@ -205,13 +204,6 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 Built for Every Stage Across Europe and the Gulf
               </h2>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('cv-builder')}
-              className="text-sm font-semibold text-[#184A76] hover:text-[#0EA5E9] hover:underline"
-            >
-              Open CV Builder &rarr;
-            </button>
           </div>
 
           <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
@@ -256,44 +248,34 @@ export function HomePage({ onNavigate }: HomePageProps) {
         </section>
 
 
-        {/* Free Word Templates */}
-        <section className="mt-14 rounded-2xl border border-slate-200 bg-white p-6 sm:p-10">
-          <p className="text-xs font-bold tracking-wider text-[#0EA5E9] uppercase">Free CV Templates for MS Word</p>
+        {/* Free CV Templates */}
+        <section className="mt-14 rounded-2xl border border-slate-200 bg-white p-6 sm:p-10"><div className="mb-6 rounded-2xl bg-gradient-to-r from-[#0B2A4A] via-[#184A76] to-[#0EA5E9] px-5 py-4 text-white shadow-sm"><p className="text-sm font-bold">Professional templates for European and international applications</p><p className="mt-1 text-xs leading-relaxed text-blue-50">Choose a clean A4 layout, add your experience, and download a polished CV ready to send.</p></div>
+          <p className="text-xs font-bold tracking-wider text-[#0EA5E9] uppercase">Free CV Templates</p>
           <h2 className="mt-1 font-display text-2xl font-bold text-[#0B2A4A]">
-            50 Free Resume Templates You Can Edit in Word
+            50 Free Resume Templates for Jobs in Europe and Beyond
           </h2>
           <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-600">
-            Browse professional, modern, creative, executive, Europass-style, Gulf jobs, healthcare
-            and IT designs, then download a real editable Word file free of charge. It is the quickest
-            way to create your resume if you prefer editing offline, and every Euro resume template
-            pairs beautifully with a tailored cover letter from our resume maker.
+            Explore professional, modern, creative, executive, Europass-style, Gulf jobs, healthcare
+            and IT designs for applications in Europe, the Gulf and beyond. Choose a
+            layout that suits your experience, personalize it in minutes, and pair it with a tailored cover letter for a complete, professional application.
           </p>
           <div className="mt-5 flex flex-wrap gap-2">
             {['Professional', 'Modern', 'Creative', 'Executive', 'Europass-Style', 'Gulf Jobs', 'Healthcare', 'IT / Tech'].map((c) => (
               <span key={c} className="rounded-full bg-[#F2F7FC] px-3 py-1 text-xs font-semibold text-[#184A76]">{c}</span>
             ))}
           </div>
-          <button
-            type="button"
-            onClick={() => onNavigate('word-templates')}
-            className="mt-6 inline-flex items-center gap-2 rounded-lg bg-[#0EA5E9] px-6 py-3 text-sm font-bold text-white hover:bg-sky-400"
-          >
-            <FileText className="h-4 w-4" />
-            <span>Browse Free Word Templates</span>
-            <ArrowRight className="h-4 w-4" />
-          </button>
+           
         </section>
 
         {/* 4. How It Works */}
         <section className="mt-14 rounded-2xl border border-slate-200 bg-white p-6 sm:p-10">
           <p className="text-xs font-bold tracking-wider text-[#0EA5E9] uppercase">How It Works</p>
           <h2 className="mt-1 font-display text-2xl font-bold text-[#0B2A4A]">
-            Three Simple Steps to Your Next Application
+            Four Simple Steps to Your Next Application
           </h2>
 
-          <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
-            <div>
-              <span className="font-mono text-sm font-bold text-[#0EA5E9]">01</span>
+          <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><span className="inline-flex rounded-full bg-gradient-to-r from-[#0B2A4A] to-[#0EA5E9] px-3 py-1 font-mono text-xs font-bold text-white">01</span>
               <h3 className="mt-1 font-display text-base font-bold text-[#0B2A4A]">
                 Fill Your CV Sections
               </h3>
@@ -301,8 +283,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 Enter your details, work experience, education, languages, and skills while checking the completeness meter.
               </p>
             </div>
-            <div>
-              <span className="font-mono text-sm font-bold text-[#0EA5E9]">02</span>
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><span className="inline-flex rounded-full bg-gradient-to-r from-[#0B2A4A] to-[#0EA5E9] px-3 py-1 font-mono text-xs font-bold text-white">02</span>
               <h3 className="mt-1 font-display text-base font-bold text-[#0B2A4A]">
                 Generate a Tailored Cover Letter
               </h3>
@@ -310,15 +291,13 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 Choose Professional, Warm, or Confident tone and Short, Standard, or Detailed length using your built CV or an uploaded PDF/DOCX.
               </p>
             </div>
-            <div>
-              <span className="font-mono text-sm font-bold text-[#0EA5E9]">03</span>
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><span className="inline-flex rounded-full bg-gradient-to-r from-[#0B2A4A] to-[#0EA5E9] px-3 py-1 font-mono text-xs font-bold text-white">03</span>
               <h3 className="mt-1 font-display text-base font-bold text-[#0B2A4A]">
-                Download A4 PDF or Save to Account
+                Download A4 PDF
               </h3>
               <p className="mt-1.5 text-sm text-slate-600">
-                Export print-ready PDFs immediately with no sign-in required, or sign in to access saved documents on any phone.
-              </p>
-            </div>
+                Download a clean, print-ready A4 PDF that keeps your layout consistent for recruiters.</p>
+            </div><div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><span className="inline-flex rounded-full bg-gradient-to-r from-[#0B2A4A] to-[#0EA5E9] px-3 py-1 font-mono text-xs font-bold text-white">04</span><h3 className="mt-3 font-display text-base font-bold text-[#0B2A4A]">Save to Your Account</h3><p className="mt-1.5 text-sm leading-relaxed text-slate-600">Sign in with Google to save your CV and cover letter, then return and update them whenever you apply.</p></div>
           </div>
         </section>
 
@@ -369,35 +348,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
           </div>
         </section>
 
-        {/* 6. Final Call to Action */}
-        <section className="mt-14 rounded-2xl bg-[#0B2A4A] p-8 text-white sm:p-10">
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
-            <div>
-              <h2 className="font-display text-2xl font-bold text-white">
-                Start Building Your Europass-Style CV Today
-              </h2>
-              <p className="mt-2 max-w-xl text-sm text-sky-100">
-                Free to build, preview, and download in minutes — no account required to get started.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-3 shrink-0">
-              <button
-                type="button"
-                onClick={() => onNavigate('cv-builder')}
-                className="rounded-lg bg-[#0EA5E9] px-6 py-3 text-sm font-bold text-white hover:bg-sky-400 whitespace-nowrap"
-              >
-                Open CV Builder
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('cover-letter')}
-                className="rounded-lg border border-white/30 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10 whitespace-nowrap"
-              >
-                Create Cover Letter
-              </button>
-            </div>
-          </div>
-        </section>
+         
 
         <FooterBannerAd />
       </div>
