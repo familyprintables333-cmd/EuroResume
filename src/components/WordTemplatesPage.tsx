@@ -167,10 +167,7 @@ export function WordTemplatesPage({ onRequestDownload }: WordTemplatesPageProps)
             50 Free Resume Templates for Jobs in Europe and Beyond
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-sky-100">
-            Choose from 50 free resume templates and download an editable Word file in one tap — no
-            sign-in needed. If you prefer to build online instead, our resume builder free of charge
-            and matching cover letter tools are ready whenever you are.
-          </p>
+            Choose from 50 free resume templates across professional, modern, Europass-style, Gulf, healthcare, and IT categories. Download a template, add your details, and prepare a polished CV for your next application.</p>
         </div>
       </section>
 
@@ -273,26 +270,15 @@ export function WordTemplatesPage({ onRequestDownload }: WordTemplatesPageProps)
             <FileText className="mt-1 h-6 w-6 shrink-0 text-[#0EA5E9]" />
             <div>
               <h2 className="font-display text-2xl font-bold text-[#0B2A4A]">
-                A CV Template Free to Edit, for Every Kind of Application
+                A Free CV Template for Every Kind of Application
               </h2>
               <div className="mt-3 space-y-3 text-sm leading-relaxed text-slate-600">
                 <p>
-                  Whether you searched for a cv builder free of charge or simply a clean cv template
-                  free to download, this library gives you a strong starting point. Each Euro resume
-                  template includes a summary, work experience, education, skills, languages and
-                  certifications, ready to replace with your own details.
-                </p>
+                  Whether you are preparing a Europass-style CV for Europe or a concise resume for an international role, start with a layout that keeps your experience easy to scan. Then tailor the summary, skills, and achievements to the job you want.</p>
                 <p>
-                  Applying in the United Kingdom? A curriculum vitae template with clear headings and
-                  honest achievements helps recruiters scan your application quickly. Students and
-                  fresh graduates can choose education-first designs, while executive and Gulf job
-                  templates put leadership, licences and certifications up front.
-                </p>
+                  For applications in Europe and the Gulf, a clear structure matters as much as the design. Include your contact details, a focused summary, recent experience, education, languages, and the skills most relevant to the role.</p>
                 <p>
-                  Prefer to create your resume online? Use EuroResume as your resume maker and resume
-                  generator free of charge, then pair your CV with a tailored cover letter for the
-                  exact job you want — for Europe and the Gulf.
-                </p>
+                  You can also build your CV online with EuroResume, generate a matching cover letter, and download both documents as clean A4 PDFs.</p>
               </div>
             </div>
           </div>
