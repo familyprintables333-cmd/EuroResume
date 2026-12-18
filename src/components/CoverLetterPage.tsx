@@ -238,7 +238,7 @@ export function CoverLetterPage({
             Cover Letter Generator
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Tailored to the exact job you want for Europe and the Gulf. Free to draft and download without signing in.
+            Create a tailored cover letter for the job you want in Europe, the Gulf, or beyond, then copy it or download a clean A4 PDF.
           </p>
         </div>
 
