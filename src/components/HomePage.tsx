@@ -150,7 +150,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
               <div className="rounded-xl bg-[#F2F7FC] p-4">
                 <p className="font-display text-2xl font-bold text-[#0B2A4A]">100%</p>
                 <p className="mt-1 text-xs font-medium text-slate-600">
-                  Free to build and download without sign-in
+                  Free CV templates and clean A4 PDF downloads
                 </p>
               </div>
             </div>
