@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   AlertCircle,
-  BookmarkCheck,
   Check,
   CheckCircle2,
   Copy,
@@ -9,7 +8,6 @@ import {
   FileEdit,
   FileText,
   Loader2,
-  LogIn,
   RefreshCw,
   UploadCloud,
 } from 'lucide-react';
@@ -56,9 +54,6 @@ export function CoverLetterPage({
   letter,
   onChange,
   onRequestDownloadPdf,
-  onRequestSaveToAccount,
-  onSignIn,
-  user,
   saveStatusMessage,
 }: CoverLetterPageProps) {
   const [drafting, setDrafting] = useState(false);
@@ -265,14 +260,7 @@ export function CoverLetterPage({
               </>
             )}
           </button>
-          <button
-            type="button"
-            onClick={handleSaveClick}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#184A76] bg-white px-4 py-2 text-xs font-semibold text-[#0B2A4A] hover:bg-slate-50 whitespace-nowrap shrink-0"
-          >
-            <BookmarkCheck className="h-3.5 w-3.5 text-[#184A76]" />
-            <span>{user ? 'Save to Account' : 'Sign In & Save'}</span>
-          </button>
+          
           <button
             type="button"
             onClick={onRequestDownloadPdf}
@@ -282,27 +270,6 @@ export function CoverLetterPage({
             <span>Download PDF</span>
           </button>
         </div>
-      </div>
-
-      {/* Bug Fix 2: Exact sign-in line */}
-      <div className="mt-5 flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3.5 sm:flex-row sm:items-center">
-        <p className="text-sm text-slate-700">
-          Sign in to save your cover letter in the app and download it again anytime, on any phone.
-        </p>
-        {!user ? (
-          <button
-            type="button"
-            onClick={onSignIn}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-[#F2F7FC] px-3.5 py-2 text-xs font-semibold text-[#0B2A4A] hover:bg-sky-100 whitespace-nowrap shrink-0"
-          >
-            <LogIn className="h-3.5 w-3.5 text-[#0EA5E9]" />
-            <span>Sign in with Google</span>
-          </button>
-        ) : (
-          <span className="text-xs font-semibold text-emerald-700 whitespace-nowrap shrink-0">
-            Signed in as {user.email}
-          </span>
-        )}
       </div>
 
       {saveStatusMessage && (
