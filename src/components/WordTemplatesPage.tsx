@@ -162,9 +162,9 @@ export function WordTemplatesPage({ onRequestDownload }: WordTemplatesPageProps)
     <div className="bg-[#F2F7FC]">
       <section className="bg-gradient-to-br from-[#0B2A4A] via-[#184A76] to-[#0B2A4A] text-white">
         <div className="mx-auto max-w-5xl px-4 py-14 text-center sm:px-6 lg:px-8">
-          <p className="text-xs font-bold tracking-wider text-[#FFC94D] uppercase">50 Free Word Templates</p>
+          <p className="text-xs font-bold tracking-wider text-[#FFC94D] uppercase">50 Free CV Templates</p>
           <h1 className="mx-auto mt-3 max-w-3xl font-display text-3xl font-bold tracking-tight text-balance sm:text-4xl">
-            Free CV Templates for MS Word
+            50 Free Resume Templates for Jobs in Europe and Beyond
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-sky-100">
             Choose from 50 free resume templates and download an editable Word file in one tap — no
@@ -206,9 +206,7 @@ export function WordTemplatesPage({ onRequestDownload }: WordTemplatesPageProps)
           </div>
           <p className="text-sm text-slate-600" aria-live="polite">
             Showing {visible.length} of {WORD_TEMPLATES.length} templates
-            {category !== 'All' ? ` in ${category}` : ''}. Every download is a real editable .docx
-            file you can open in Microsoft Word and make your own.
-          </p>
+            {category !== 'All' ? ` in ${category}` : ''}. Every template is ready to personalize with your experience, education, and skills.</p>
           {error && (
             <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>
           )}
@@ -258,7 +256,7 @@ export function WordTemplatesPage({ onRequestDownload }: WordTemplatesPageProps)
                 className="mt-4 inline-flex items-center justify-center gap-2 rounded-lg bg-[#0EA5E9] px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-sky-400 disabled:opacity-60"
               >
                 {downloadedId === t.id ? <CheckCircle2 className="h-4 w-4" /> : <Download className="h-4 w-4" />}
-                <span>{downloadingId === t.id ? 'Preparing…' : 'Download Word Template'}</span>
+                <span>{downloadingId === t.id ? 'Preparing…' : 'Download Template'}</span>
               </button>
             </article>
           ))}
