@@ -1,7 +1,7 @@
 export const ADMOB_APP_ID = 'ca-app-pub-2332538779918147~6307404260';
 export const ADMOB_APP_OPEN_UNIT = 'ca-app-pub-2332538779918147/5007744974';
 export const ADMOB_BANNER_UNIT = 'ca-app-pub-2332538779918147/3694663305';
-export const ADMOB_REWARDED_UNIT = 'ca-app-pub-2332538779918147/3781634079';
+export const ADMOB_REWARDED_UNIT = 'ca-app-pub-2332538779918147/3781634079'; export const ADMOB_INTERSTITIAL_UNIT = ''; // TODO: add the real AdMob interstitial unit ID here when created in AdMob.
 
 export type AdLoadResult = 'filled' | 'unfilled';
 
@@ -11,7 +11,7 @@ interface NativeAdMobBridge {
   hideBanner?: () => Promise<void>;
   prepareRewardVideoAd?: (options: { adId: string }) => Promise<void>;
   showRewardVideoAd?: () => Promise<{ rewarded?: boolean } | boolean>;
-  showRewarded?: (adId: string) => Promise<boolean>;
+  showRewarded?: (adId: string) => Promise<boolean>; prepareInterstitial?: (options: { adId: string }) => Promise<void>; showInterstitial?: (options?: { adId: string }) => Promise<boolean>;
 }
 
 declare global {
@@ -32,7 +32,7 @@ export function getNativeAdMobBridge(): NativeAdMobBridge | null {
   return window.Capacitor?.Plugins?.AdMob || window.admob || window.AndroidAdMob || null;
 }
 
-export async function requestBannerStatus(unitId: string): Promise<AdLoadResult> {
+let lastInterstitialAt = 0; export async function showInterstitialAd(_placement: string): Promise<boolean> { if (!ADMOB_INTERSTITIAL_UNIT) return false; const bridge = getNativeAdMobBridge(); if (!bridge?.showInterstitial) return false; const now = Date.now(); if (now - lastInterstitialAt < 180000) return false; lastInterstitialAt = now; try { await bridge.prepareInterstitial?.({ adId: ADMOB_INTERSTITIAL_UNIT }); return await bridge.showInterstitial({ adId: ADMOB_INTERSTITIAL_UNIT }); } catch { return false; } } export async function requestBannerStatus(unitId: string): Promise<AdLoadResult> {
   if (typeof window === 'undefined') return 'unfilled';
   if (window.__EURORESUME_ADMOB_UNFILLED__ === true) {
     return 'unfilled';
