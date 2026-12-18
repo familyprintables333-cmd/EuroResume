@@ -324,7 +324,7 @@ export default function App() {
     { key: 'home', label: 'Home', mobileLabel: 'Home', icon: Home },
     { key: 'cv-builder', label: 'CV Builder', mobileLabel: 'CV Builder', icon: FileText },
     { key: 'cover-letter', label: 'Cover Letter', mobileLabel: 'Cover', icon: Mail },
-    { key: 'word-templates', label: 'Word Templates', mobileLabel: 'Templates', icon: LayoutTemplate },
+    { key: 'word-templates', label: 'Templates', mobileLabel: 'Templates', icon: LayoutTemplate },
     { key: 'my-documents', label: 'My Documents', mobileLabel: 'Documents', icon: FolderOpen },
   ];
 
@@ -546,8 +546,7 @@ export default function App() {
             <div className="flex flex-col items-start gap-2">
               <EuroResumeLogo size={30} />
               <p className="max-w-2xl text-xs leading-relaxed text-slate-600">
-                EuroResume helps you create a polished European-style CV and a matching cover letter in minutes. Choose from 50 free resume templates, fill in your experience, and download a clean A4 PDF. Whether you are applying for jobs in Europe, the Gulf, or further afield, your documents stay clear, consistent, and ready to send. Sign in with Google to save your work and update it whenever a new opportunity comes along.
-              </p>
+                EuroResume helps you create a polished European-style CV and matching cover letter in minutes. Choose from 50 free resume templates, add your experience, and download a clean A4 PDF. Sign in with Google to save your work and update it for each new application in Europe, the Gulf, or beyond.</p>
             </div>
 
             
@@ -568,7 +567,7 @@ export default function App() {
         </div>
       </footer>
 
-      {/* Bottom Navigation: Home, CV Builder, Cover Letter, Word Templates, My Documents */}
+      {/* Bottom Navigation: Home, CV Builder, Cover Letter, Templates, My Documents */}
       <nav
         aria-label="Bottom navigation"
         className="fixed right-0 bottom-0 left-0 z-30 border-t border-slate-200 bg-white md:hidden no-print"
