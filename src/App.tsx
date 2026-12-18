@@ -30,7 +30,7 @@ import {
   signInWithGoogle,
   signOutAccount,
   subscribeToAuth,
-} from './services/firebase';
+} from './services/firebase'; import { showInterstitialAd } from './services/admob';
 import {
   AppOpenAdModal,
   RewardedAdModal,
@@ -237,7 +237,7 @@ export default function App() {
     const pending = pendingPdfDownload;
     setPendingPdfDownload(null);
     if (!pending) return;
-    openRewardedGate(pending.actionType, () => pending.download(filename));
+    openRewardedGate(pending.actionType, () => { void Promise.resolve(pending.download(filename) as unknown as Promise<void> | undefined).then(() => showInterstitialAd(pending.actionType)); });
   };
 
   const handleRewardedProceed = useCallback(() => {
@@ -273,7 +273,7 @@ export default function App() {
       void saveResumeToCloud(targetUser, activeResumeId, title, cvData)
         .then((savedId) => {
           setActiveResumeId(savedId);
-          setSaveMessage('CV saved to My Documents. You can access it anytime on any phone.');
+          setSaveMessage('CV saved to My Documents. You can access it anytime on any phone.'); void showInterstitialAd('save-account');
           void refreshCloudDocs(targetUser.uid);
         })
         .catch((err) => {
@@ -395,7 +395,7 @@ export default function App() {
                 className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B2A4A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#184A76] whitespace-nowrap shrink-0"
               >
                 <LogIn className="h-3.5 w-3.5 text-[#FFC94D]" />
-                <span>Sign In</span>
+                <span>Sign in with Google</span>
               </button>
             )}
           </div>
@@ -545,32 +545,17 @@ export default function App() {
           <div className="flex flex-col justify-between gap-6 border-b border-slate-200 pb-6 md:flex-row md:items-center">
             <div className="flex flex-col items-start gap-2">
               <EuroResumeLogo size={30} />
-              <p className="max-w-md text-xs leading-relaxed text-slate-600">
-                Free Europass-style CV builder and cover letter studio designed for Europe and the Gulf.
+              <p className="max-w-2xl text-xs leading-relaxed text-slate-600">
+                EuroResume helps you create a polished European-style CV and a matching cover letter in minutes. Choose from 50 free resume templates, fill in your experience, and download a clean A4 PDF. Whether you are applying for jobs in Europe, the Gulf, or further afield, your documents stay clear, consistent, and ready to send. Sign in with Google to save your work and update it whenever a new opportunity comes along.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-6 text-xs font-semibold text-[#184A76]">
-              <a
-                href="/privacy.html"
-                className="transition-colors hover:text-[#0EA5E9] hover:underline"
-              >
-                Privacy Policy
-              </a>
-              <a
-                href="/terms.html"
-                className="transition-colors hover:text-[#0EA5E9] hover:underline"
-              >
-                Terms &amp; Conditions
-              </a>
-            </div>
+            
           </div>
 
-          <div className="mt-5 flex flex-col gap-3 text-center md:flex-row md:items-center md:justify-between md:text-left">
-            <p className="max-w-xl text-[11px] leading-relaxed text-slate-500">
-              EuroResume is an independent app. It is not official Europass and is not affiliated with Europass or the European Union; it creates Europass-style documents.
-            </p>
-            <div className="space-y-1 shrink-0 md:text-right">
+          <div className="mt-5 flex flex-col items-center gap-3 text-center md:text-left">
+            
+            <div className="space-y-1 shrink-0 text-center">
               <img src="https://snaptools-rho.vercel.app/assets/aistudio/zeenix-logo-circular-profile_8105af0f.png" alt="Zeenix Technologies" className="w-11 h-11 rounded-full object-cover mx-auto md:ml-auto md:mr-0 mb-1" />
               <p className="font-medium text-[#0B2A4A]">
                 © 2026 Zeenix Technologies — Innovating Beyond Limits.
@@ -579,7 +564,7 @@ export default function App() {
                 Worldwide: United States of America, United Kingdom, Canada, Australia, Brazil, Turkey.
               </p>
             </div>
-          </div>
+          </div><div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-t border-slate-200 pt-5 text-xs font-semibold text-[#184A76]"><a href="/privacy.html" className="hover:text-[#0EA5E9] hover:underline">Privacy Policy</a><a href="/terms.html" className="hover:text-[#0EA5E9] hover:underline">Terms &amp; Conditions</a></div>
         </div>
       </footer>
 
