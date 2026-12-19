@@ -349,7 +349,7 @@ interface Props {
   onRequestDownload?: (opts: { href: string; fileName: string; title: string }) => void;
 }
 
-export default function WordTemplatesPage(props: Props) {
+export function WordTemplatesPage(props: Props) {
   void props;
   const [category, setCategory] = useState('All');
   const [query, setQuery] = useState('');
