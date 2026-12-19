@@ -122,5 +122,5 @@ export function wordTemplateFileName(t: WordTemplate): string {
 }
 
 export function wordTemplateFileUrl(t: WordTemplate): string {
-  return `/word-template-files/${t.id}.docx`;
+  return `/word-template-files/${t.id}.docx`; } export function wordTemplatePdfFileName(t: WordTemplate): string { return `${t.name.replace(/[^a-z0-9]+/gi, '-')}-CV-Template.pdf`; } export function wordTemplatePdfFileUrl(t: WordTemplate): string { return `/word-template-files/${t.id}.pdf`;
 }
