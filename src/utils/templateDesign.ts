@@ -141,7 +141,7 @@ const SAMPLES: Record<string, SampleContent> = {
 };
 
 export function sampleFor(category: string): SampleContent {
-  return SAMPLES[category] ?? SAMPLES.Professional;
+  const aliases: Record<string, string> = { 'Simple / Basic': 'Minimal', 'Student / Fresh Graduate': 'Student', 'Europass-Style': 'Europass', 'Gulf Jobs': 'Professional', 'IT / Tech': 'IT & Tech' }; return SAMPLES[category] ?? SAMPLES[aliases[category]] ?? SAMPLES.Professional;
 }
 
 export const SAMPLE_NAME = 'Alex Morgan';
