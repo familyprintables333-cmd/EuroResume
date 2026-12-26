@@ -425,7 +425,7 @@ export function CvBuilderPage({
             </span>
           </div>
           <span className="text-xs text-slate-500">
-            {16 - cv.hiddenSections.length} of 16 required sections complete
+            {6-completeness.missingSections.length} of 6 required sections complete
           </span>
         </div>
         <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-100">
