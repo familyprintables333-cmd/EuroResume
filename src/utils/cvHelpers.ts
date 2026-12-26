@@ -464,7 +464,7 @@ export function isSectionVisibleAndFilled(cv: CVData, sectionId: CVSectionId): b
     case 'conferences':
       return getFilledSimpleEntries(cv.conferences).length > 0;
     case 'drivingLicense':
-      return cv.drivingLicense.trim().length > 0;
+      return (cv.drivingLicense || '').trim().length > 0;
     case 'references':
       return cv.references.trim().length > 0;
   }

@@ -373,7 +373,7 @@ export function downloadCvPdf(cv: CVData, requestedFilename?: string): void {
         doc.setFont('helvetica', 'normal');
         doc.setFontSize(9.3);
         doc.setTextColor(...SLATE_900);
-        doc.text(cv.drivingLicense.trim(), margin, y);
+        doc.text((cv.drivingLicense || '').trim(), margin, y);
         y += 7;
         break;
       }
