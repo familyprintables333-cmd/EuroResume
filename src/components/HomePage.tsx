@@ -37,7 +37,7 @@ const WHY_CARDS: WhyCardItem[] = [
     id: 'graduates',
     title: 'Fresh Graduates',
     description:
-      'Use this CV builder to turn your degree, coursework, internships, and language levels into a polished Europass CV even before years of job history.',
+      'Use this CV builder to turn your degree, coursework, internships, and language levels into a polished Europass-style CV even before years of job history.',
     imageSrc: freshGradImg,
     imageAlt: 'University graduate reviewing a printed Europass-style CV at a sunlit desk',
     icon: GraduationCap,
@@ -46,7 +46,7 @@ const WHY_CARDS: WhyCardItem[] = [
     id: 'europe',
     title: 'Europe Job Seekers',
     description:
-      'Present your work history, language levels, and qualifications in the clear, structured format of a Europass CV expected by European employers.',
+      'Present your work history, language levels, and qualifications in the clear, structured format of a Europass-style CV expected by European employers.',
     imageSrc: europeSeekersImg,
     imageAlt: 'Professionals walking through a modern European business district',
     icon: Briefcase,
@@ -80,7 +80,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
           </h1>
 
           <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-sky-100 sm:text-lg">
-            Use this modern CV builder to create a polished Europass CV and a cover letter shaped around the exact job you want — for Europe and the Gulf. Completely free. Sign in to save your CV and download it again anytime.
+            Use this modern CV builder to create a polished Europass-style CV and a cover letter shaped around the exact job you want — for Europe and the Gulf. Completely free. Sign in to save your CV and download it again anytime.
           </p>
 
           <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
@@ -175,7 +175,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                   16 Reorderable Sections
                 </h3>
                 <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                  Arrange Work Experience, Languages, Publications, Awards, and Licences in any order.
+                  Arrange Work Experience, Languages, Publications, Awards, and Licenses in any order.
                 </p>
               </div>
             </div>
@@ -255,7 +255,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
             50 Free Resume Templates for Jobs in Europe and Beyond
           </h2>
           <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-600">
-            Browse professional, modern, creative, and executive designs, including Europass CV layouts and styles for Gulf, healthcare,
+            Browse professional, modern, creative, and executive designs, including Europass-style CV layouts and styles for Gulf, healthcare,
             and IT designs for applications in Europe, the Gulf and beyond. Choose a
             layout that suits your experience, personalize it with the CV builder in minutes, and pair it with a tailored cover letter for a complete, professional application.
           </p>
@@ -296,7 +296,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 Download A4 PDF
               </h3>
               <p className="mt-1.5 text-sm text-slate-600">
-                Download a clean, print-ready A4 PDF of your Europass CV, with the layout kept consistent for recruiters.</p>
+                Download a clean, print-ready A4 PDF of your Europass-style CV, with the layout kept consistent for recruiters.</p>
             </div><div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><span className="inline-flex rounded-full bg-gradient-to-r from-[#0B2A4A] to-[#0EA5E9] px-3 py-1 font-mono text-xs font-bold text-white">04</span><h3 className="mt-3 font-display text-base font-bold text-[#0B2A4A]">Save to Your Account</h3><p className="mt-1.5 text-sm leading-relaxed text-slate-600">Sign in with Google to save your CV and cover letter, then return and update them whenever you apply.</p></div>
           </div>
         </section>

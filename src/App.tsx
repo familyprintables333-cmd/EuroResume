@@ -126,7 +126,7 @@ export default function App() {
   const [docsLoading, setDocsLoading] = useState(false);
   const [savedResumes, setSavedResumes] = useState<SavedResumeRecord[]>([]);
   const [savedLetters, setSavedLetters] = useState<SavedCoverLetterRecord[]>([]);
-  const [saveMessage, setSaveMessage] = useState<string | null>(null);
+  const [consentChoice,setConsentChoice]=useState<string|null>(()=>{try{return localStorage.getItem("euroresume-consent");}catch{return null;}}); const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
 
   const [pendingPdfDownload, setPendingPdfDownload] = useState<PendingPdfDownload | null>(null);
@@ -217,27 +217,11 @@ export default function App() {
     }
   };
 
-  const handleSignOut = async () => {
-    await signOutAccount();
-    setSaveMessage(null);
-  };
-
-  const openRewardedGate = (type: RewardedActionType, callback: () => void, onCancel?: () => void) => {
-    setRewardedAction(type);
-    setPendingActionCallback(() => callback);
-    setPendingCancelCallback(() => onCancel ?? null);
-  };
-
-  // Ask for the file name first, then run the usual rewarded gate.
-  const requestPdfDownload = (pending: PendingPdfDownload) => {
-    setPendingPdfDownload(pending);
-  };
-
-  const handleFilenameConfirm = (filename: string) => {
+  const clearDeviceData=()=>{try{Object.keys(localStorage).filter(k=>/euroresume|cv|cover/i.test(k)).forEach(k=>localStorage.removeItem(k));}catch{}}; const handleDeleteAllData=async()=>{if(!window.confirm("Delete all my data? This removes data from this device and, if signed in, your saved documents. This cannot be undone."))return; try{if(user){const docs=await listUserDocuments(user.uid); for(const d of docs){await deleteUserDocument(user.uid,d.id);}}}catch{} clearDeviceData(); window.location.reload();}; const handleSignOut=async()=>{const clear=window.confirm("Sign out and also clear CV and cover letter data stored on this device? OK clears device data. Cancel signs out and keeps the device draft."); await signOutAccount(); setSaveMessage(null); if(clear){clearDeviceData(); window.location.reload();}}; const openRewardedGate=(_type:RewardedActionType,callback:()=>void,_onCancel?:()=>void)=>{callback();}; const handleFilenameConfirm = (filename: string) => {
     const pending = pendingPdfDownload;
     setPendingPdfDownload(null);
     if (!pending) return;
-    openRewardedGate(pending.actionType, () => { void Promise.resolve(pending.download(filename) as unknown as Promise<void> | undefined).then(() => showInterstitialAd(pending.actionType)); });
+    openRewardedGate(pending.actionType, () => { void Promise.resolve(pending.download(filename) as unknown as Promise<void> | undefined); });
   };
 
   const handleRewardedProceed = useCallback(() => {
@@ -330,7 +314,6 @@ export default function App() {
 
   return (
     <div className="flex min-h-screen flex-col bg-[#F2F7FC] pb-16 text-[#0B2A4A] md:pb-0">
-      <AppOpenAdModal />
 
       <DownloadFilenameModal
         pending={pendingPdfDownload}
@@ -557,17 +540,16 @@ export default function App() {
             <div className="space-y-1 shrink-0 text-center">
               <img src="https://snaptools-rho.vercel.app/assets/aistudio/zeenix-logo-circular-profile_8105af0f.png" alt="Zeenix Technologies" className="w-11 h-11 rounded-full object-cover mx-auto md:ml-auto md:mr-0 mb-1" />
               <p className="font-medium text-[#0B2A4A]">
-                © 2026 Zeenix Technologies — Innovating Beyond Limits.
+                © 2026 Zeenix Technologies — Innovating Beyond Limits.</p><p className="mt-2 text-xs">EuroResume is not affiliated with the European Union, the European Commission or Europass.</p><button onClick={()=>void handleDeleteAllData()} className="mt-3 rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-700">Delete all my data</button><p className="hidden">
               </p>
               <p className="text-[11px] text-slate-500">
-                Worldwide: United States of America, United Kingdom, Canada, Australia, Brazil, Turkey.
               </p>
             </div>
           </div><div aria-label="Zeenix Technologies on social media" className="mt-4 flex flex-wrap items-center justify-center gap-3"><a href="https://www.instagram.com/zeenix_technologies/" target="_blank" rel="noreferrer" aria-label="Zeenix Technologies on Instagram" title="Instagram" className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-500/50 text-inherit no-underline"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></a><a href="https://www.facebook.com/profile.php?id=61597232351770" target="_blank" rel="noopener noreferrer" aria-label="Zeenix Technologies on Facebook" title="Facebook" className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-500/50"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a><span aria-label="YouTube" title="YouTube" className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-500/50"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/></svg></span><span aria-label="Twitter / X" title="Twitter / X" className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-500/50"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></span></div><div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-t border-slate-200 pt-5 text-xs font-semibold text-[#184A76]"><a href="/privacy.html" className="hover:text-[#0EA5E9] hover:underline">Privacy Policy</a><a href="/terms.html" className="hover:text-[#0EA5E9] hover:underline">Terms &amp; Conditions</a></div>
         </div>
       </footer>
 
-      {/* Bottom Navigation: Home, CV Builder, Cover Letter, Templates, My Documents */}
+      {!consentChoice && (<div role="dialog" aria-label="Cookie and privacy choices" className="fixed bottom-20 left-3 right-3 z-50 mx-auto max-w-2xl rounded-2xl border bg-white p-4 shadow-xl text-sm"><p className="font-semibold">Your privacy choices</p><p>EuroResume uses only storage needed to run the builder on this device. We do not use tracking or personalized advertising cookies in this web app. Refusing optional storage does not block the builder or downloads.</p><div className="mt-3 flex gap-2"><button className="rounded-lg bg-[#0B2A4A] px-4 py-2 font-semibold text-white" onClick={()=>{localStorage.setItem("euroresume-consent","accepted");setConsentChoice("accepted");}}>Accept</button><button className="rounded-lg border px-4 py-2 font-semibold" onClick={()=>{localStorage.setItem("euroresume-consent","refused");setConsentChoice("refused");}}>Refuse</button><a className="px-2 py-2 font-semibold" href="/privacy.html">Privacy Policy</a></div></div>)}{/* Bottom Navigation: Home, CV Builder, Cover Letter, Templates, My Documents */}
       <nav
         aria-label="Bottom navigation"
         className="fixed right-0 bottom-0 left-0 z-30 border-t border-slate-200 bg-white md:hidden no-print"

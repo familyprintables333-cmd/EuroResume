@@ -1377,7 +1377,7 @@ export function CvBuilderPage({
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <h2 className="font-display text-base font-bold text-[#0B2A4A]">
-                    Certifications &amp; Licences
+                    Certifications &amp; Licenses
                   </h2>
                   <button
                     type="button"
