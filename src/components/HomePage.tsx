@@ -72,7 +72,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
         <div className="mx-auto max-w-5xl px-4 py-16 text-center sm:px-6 lg:px-8 lg:py-20">
           <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-[#FFC94D] uppercase">
             <Star className="h-3.5 w-3.5 fill-[#FFC94D] text-[#FFC94D]" />
-            <span>Europe &amp; Gulf Career Standard</span>
+            <span>Europe &amp; Gulf CV Builder</span>
           </div>
 
           <h1 className="mx-auto mt-4 max-w-3xl font-display text-3xl font-bold tracking-tight text-white text-balance sm:text-5xl">
