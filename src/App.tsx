@@ -540,7 +540,7 @@ export default function App() {
             <div className="space-y-1 shrink-0 text-center">
               <img src="https://snaptools-rho.vercel.app/assets/aistudio/zeenix-logo-circular-profile_8105af0f.png" alt="Zeenix Technologies" className="w-11 h-11 rounded-full object-cover mx-auto md:ml-auto md:mr-0 mb-1" />
               <p className="font-medium text-[#0B2A4A]">
-                © 2026 Zeenix Technologies — Innovating Beyond Limits.</p><p className="mt-2 text-xs">EuroResume is not affiliated with the European Union, the European Commission or Europass.</p><button onClick={()=>void handleDeleteAllData()} className="mt-3 rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-700">Delete all my data</button><p className="hidden">
+                © 2026 Zeenix Technologies — Innovating Beyond Limits.</p><p className="mt-2 text-xs">EuroResume is not affiliated with the European Union, the European Commission or Europass.</p><p className="hidden">
               </p>
               <p className="text-[11px] text-slate-500">
               </p>
