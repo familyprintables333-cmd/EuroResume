@@ -98,11 +98,11 @@ export function CvBuilderPage({
   const [activeSection, setActiveSection] = useState<CVSectionId>('personal');
   const [sectionsDrawerOpen, setSectionsDrawerOpen] = useState(false);
   const [mobilePreviewOpen, setMobilePreviewOpen] = useState(false);
-  const [documentTitle, setDocumentTitle] = useState<string>('');
+  const [documentTitle, setDocumentTitle] = useState<string>(()=>{try{return localStorage.getItem("euroresume-cv-title")||"";}catch{return "";}});
   const [photoError, setPhotoError] = useState<string | null>(null);
   const previewRef = useRef<HTMLDivElement | null>(null);
 
-  const completeness = useMemo(() => evaluateCvCompleteness(cv), [cv]);
+  useEffect(()=>{try{localStorage.setItem("euroresume-cv-title",documentTitle);}catch{}},[documentTitle]); const validationErrors=[cv.personal.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cv.personal.email)?"Enter a valid email address.":"",cv.personal.phone&&!/^\+\d[\d\s()-]{6,}$/.test(cv.personal.phone)?"Include the country code in the phone number, for example +92 300 0000000.":"",...cv.experience.filter(e=>e.startDate&&e.endDate&&e.endDate<e.startDate).map(()=>"Work end date must be after the start date. Use MM/YYYY."),...cv.education.filter(e=>e.startDate&&e.endDate&&e.endDate<e.startDate).map(()=>"Education end date must be after the start date. Use MM/YYYY."),...[...cv.experience,...cv.education].filter(e=>(e.startDate&&!/^(0[1-9]|1[0-2])\/\d{4}$/.test(e.startDate))||(e.endDate&&!/^(0[1-9]|1[0-2])\/\d{4}$/.test(e.endDate))).map(()=>"Use MM/YYYY for dates.")].filter(Boolean); const completeness = useMemo(() => evaluateCvCompleteness(cv), [cv]);
 
   const updatePersonal = (field: keyof CVData['personal'], value: string) => {
     onChange({
@@ -425,7 +425,7 @@ export function CvBuilderPage({
             </span>
           </div>
           <span className="text-xs text-slate-500">
-            {16 - cv.hiddenSections.length} of 16 sections active
+            {16 - cv.hiddenSections.length} of 16 required sections complete
           </span>
         </div>
         <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-100">
@@ -435,7 +435,7 @@ export function CvBuilderPage({
           />
         </div>
 
-        {completeness.missingSections.length > 0 ? (
+        {validationErrors.length>0 && (<div role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{validationErrors.map(e=><p key={e}>{e}</p>)}</div>)}{completeness.missingSections.length > 0 ? (
           <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-700">
             <AlertCircle className="h-3.5 w-3.5 shrink-0 text-[#FFC94D]" />
             <span className="font-semibold text-[#0B2A4A]">Needs improvement:</span>
@@ -587,7 +587,7 @@ export function CvBuilderPage({
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700">Nationality</label>
+                    <label className="block text-xs font-semibold text-slate-700">Nationality (optional)</label>
                     <input
                       type="text"
                       value={cv.personal.nationality}
@@ -618,9 +618,9 @@ export function CvBuilderPage({
                   </div>
                 </div>
 
-                <div className="border-t border-slate-100 pt-4">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2"><label className="text-sm font-medium">Full Address (optional)<input className="mt-1 w-full rounded-lg border px-3 py-2" value={cv.personal.address||""} onChange={e=>updatePersonal("address",e.target.value)} placeholder="Test Street 1, Lahore" /></label><label className="text-sm font-medium">Date of Birth (optional)<input className="mt-1 w-full rounded-lg border px-3 py-2" value={cv.personal.dateOfBirth||""} onChange={e=>updatePersonal("dateOfBirth",e.target.value)} placeholder="01/01/1995" /></label><label className="text-sm font-medium">Marital Status (optional)<input className="mt-1 w-full rounded-lg border px-3 py-2" value={cv.personal.maritalStatus||""} onChange={e=>updatePersonal("maritalStatus",e.target.value)} /></label><label className="text-sm font-medium">Religion (optional)<input className="mt-1 w-full rounded-lg border px-3 py-2" value={cv.personal.religion||""} onChange={e=>updatePersonal("religion",e.target.value)} /></label></div><p className="text-xs text-slate-500">Photo, nationality, full address, date of birth, marital status, and religion are optional. You can complete and download your CV without them.</p><div className="border-t border-slate-100 pt-4">
                   <label className="block text-xs font-semibold text-slate-700">
-                    Portrait Photo
+                    Portrait Photo (optional)
                   </label>
                   <div className="mt-2 flex flex-wrap items-center gap-3">
                     <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100">

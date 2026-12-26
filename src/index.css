@@ -37,3 +37,5 @@
     display: none !important;
   }
 }
+[dir="rtl"]{font-family:"Noto Nastaliq Urdu","Noto Naskh Arabic",Tahoma,Arial,sans-serif;text-align:right;}
+input,textarea{unicode-bidi:plaintext;}

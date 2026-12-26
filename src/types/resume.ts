@@ -33,7 +33,7 @@ export interface PersonalDetails {
   nationality: string;
   linkedin: string;
   website: string;
-  photoDataUrl: string;
+  photoDataUrl: string; address?: string; dateOfBirth?: string; maritalStatus?: string; religion?: string;
 }
 
 export interface WorkExperienceItem {
