@@ -368,7 +368,7 @@ export function CvBuilderPage({
       {/* Visual Template Preview Cards */}
       <div className="mb-6 rounded-xl border border-slate-200 bg-white p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="font-display text-sm font-bold text-[#0B2A4A]">Choose CV Template</p>
+          <p className="font-display text-sm font-bold text-[#0B2A4A]">Choose CV Template</p><p className="mt-1 text-xs text-slate-500">The builder has 4 layouts. The Templates gallery has 50 downloadable PDF and Word templates.</p><p className="mt-1 text-xs text-slate-500">Download PDF opens your browser print dialog: choose Save as PDF, A4, and Background graphics.</p>
           <button
             type="button"
             onClick={onNavigateCoverLetter}

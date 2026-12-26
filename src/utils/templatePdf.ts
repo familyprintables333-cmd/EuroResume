@@ -5,7 +5,7 @@
 import { jsPDF } from 'jspdf';
 import type { WordTemplate } from '../data/wordTemplates';
 import {
-  SAMPLE_CONTACT,
+  contactFor,
   SAMPLE_LANGUAGES,
   SAMPLE_NAME,
   designFor,
@@ -168,7 +168,7 @@ export function buildTemplatePdf(tpl: WordTemplate, index: number): jsPDF {
   const p = new Painter(tpl);
   const d = p.doc;
   const design = designFor(index, tpl.layout);
-  const s = sampleFor(tpl.category);
+  const s = sampleFor(tpl.category,tpl.name);
   const bulletsA = [
     'Led day-to-day work with clear priorities, quality checks and friendly communication.',
     'Improved results by tracking outcomes, fixing bottlenecks and sharing what worked.',
@@ -220,7 +220,7 @@ export function buildTemplatePdf(tpl: WordTemplate, index: number): jsPDF {
     let y = 84;
     p.text('CONTACT', 9, y, 10, 'bold', p.accent);
     y += 7;
-    SAMPLE_CONTACT.forEach((c) => { y = p.wrap(c, 9, y, 49, 9, WHITE, 4.4) + 2.5; });
+    contactFor(tpl.category).forEach((c) => { y = p.wrap(c, 9, y, 49, 9, WHITE, 4.4) + 2.5; });
     y += 5;
     p.text('SKILLS', 9, y, 10, 'bold', p.accent);
     y = p.skills(9, y + 8, 48, s.skills, design.skillStyle, true) + 6;
@@ -237,7 +237,7 @@ export function buildTemplatePdf(tpl: WordTemplate, index: number): jsPDF {
     p.photo(30, headerH / 2, 16, design.photoShape, true);
     p.text(SAMPLE_NAME.toUpperCase(), 54, headerH / 2 - 6, tpl.layout === 'bold' ? 26 : 23, 'bold', WHITE);
     p.text(s.role, 54, headerH / 2 + 3, 12.5, 'bold', p.accent);
-    p.text(SAMPLE_CONTACT.join('   |   '), 54, headerH / 2 + 12, 9, 'normal', WHITE);
+    p.text(contactFor(tpl.category).join('   |   '), 54, headerH / 2 + 12, 9, 'normal', WHITE);
     mainSections(14, headerH + 16, 116, false);
     sidePanel(140, headerH + 8, 56, 196);
   } else if (tpl.layout === 'centered') {
@@ -248,7 +248,7 @@ export function buildTemplatePdf(tpl: WordTemplate, index: number): jsPDF {
     p.photo(105, 34, 16, design.photoShape, false);
     p.text(SAMPLE_NAME, 105, 60, 24, 'bold', p.primary, 'center');
     p.text(s.role.toUpperCase(), 105, 68, 11, 'bold', MUTED, 'center');
-    p.text(SAMPLE_CONTACT.join('   |   '), 105, 75, 9, 'normal', MUTED, 'center');
+    p.text(contactFor(tpl.category).join('   |   '), 105, 75, 9, 'normal', MUTED, 'center');
     let y = 88;
     y = p.heading(25, y, 160, 'Profile', true);
     y = p.wrap(s.summary, 25, y, 160, 10, MUTED, 4.9) + 6;
@@ -271,7 +271,7 @@ export function buildTemplatePdf(tpl: WordTemplate, index: number): jsPDF {
     p.text('AM', 25, 28.5, 13, 'bold', p.primary, 'center');
     p.text(SAMPLE_NAME, 40, 25, 24, 'bold', INK);
     p.text(s.role, 40, 33, 12, 'bold', p.primary);
-    p.text(SAMPLE_CONTACT.join('   |   '), 16, 44, 9, 'normal', MUTED);
+    p.text(contactFor(tpl.category).join('   |   '), 16, 44, 9, 'normal', MUTED);
     p.draw(tint('#94a3b8', 0.5));
     d.setLineWidth(0.4);
     d.line(16, 48, 194, 48);

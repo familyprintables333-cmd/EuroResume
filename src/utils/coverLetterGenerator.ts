@@ -475,7 +475,7 @@ function buildExperienceParagraph(
       const topHighlights = primaryRole.highlights
         .slice(0, length === 'Detailed' ? 2 : 1)
         .map((h) => lowerFirstForClause(h.replace(/[.!?]+$/, '')));
-      const lead =
+      const highlights = highlightsRaw.map(h=>h.replace(/\btaught\b/gi,"teaching").replace(/\bprepared\b/gi,"preparing").replace(/\bcoordinated\b/gi,"coordinating").replace(/\bmanaged\b/gi,"managing")); const lead =
         tone === 'Confident'
           ? `In my position ${rolePart}${companyPart}${datePart}, I took direct responsibility for`
           : `Most recently ${rolePart}${companyPart}${datePart}, my work focused on`;

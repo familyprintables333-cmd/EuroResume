@@ -80,7 +80,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
           </h1>
 
           <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-sky-100 sm:text-lg">
-            Use this modern CV builder to create a polished Europass-style CV and a cover letter shaped around the exact job you want — for Europe and the Gulf. Completely free. Sign in to save your CV and download it again anytime.
+            Use this modern CV builder to create a polished Europass-style CV and a cover letter shaped around the exact job you want — for Europe and the Gulf. Completely free. No sign-in is required to build, preview, or download. Google sign-in is only needed for My Documents account saving.
           </p>
 
           <div className="mt-9 flex flex-wrap items-center justify-center gap-4">

@@ -23,7 +23,7 @@ import {
   type WordTemplate,
 } from '../data/wordTemplates';
 import {
-  SAMPLE_CONTACT,
+  contactFor,
   SAMPLE_LANGUAGES,
   SAMPLE_NAME,
   designFor,
@@ -142,7 +142,7 @@ function MiniPreview({ t, index }: { t: WordTemplate; index: number }) {
   const primary = `#${t.primary}`;
   const accent = `#${t.accent}`;
   const design = designFor(index, t.layout);
-  const s = sampleFor(t.category);
+  const s = sampleFor(t.category,t.name);
   const pattern = patternCss(design.pattern, 'rgba(255,255,255,0.16)');
   const heading = (label: string, Icon: typeof User, center = false) => (
     <div className={`flex items-center gap-1 ${center ? 'justify-center' : ''}`}>
@@ -214,9 +214,9 @@ function MiniPreview({ t, index }: { t: WordTemplate; index: number }) {
   );
   const contactRow = (onDark: boolean, center = false) => (
     <div className={`flex flex-wrap gap-x-2 gap-y-0.5 text-[6.5px] ${center ? 'justify-center' : ''} ${onDark ? 'text-white/90' : 'text-slate-500'}`}>
-      <span className="flex items-center gap-0.5"><Mail className="h-2.5 w-2.5" />{SAMPLE_CONTACT[0]}</span>
-      <span className="flex items-center gap-0.5"><Phone className="h-2.5 w-2.5" />{SAMPLE_CONTACT[1]}</span>
-      <span className="flex items-center gap-0.5"><MapPin className="h-2.5 w-2.5" />{SAMPLE_CONTACT[2]}</span>
+      <span className="flex items-center gap-0.5"><Mail className="h-2.5 w-2.5" />{contactFor(t.category)[0]}</span>
+      <span className="flex items-center gap-0.5"><Phone className="h-2.5 w-2.5" />{contactFor(t.category)[1]}</span>
+      <span className="flex items-center gap-0.5"><MapPin className="h-2.5 w-2.5" />{contactFor(t.category)[2]}</span>
     </div>
   );
 
