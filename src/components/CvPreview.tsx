@@ -243,11 +243,11 @@ export function CvPreview({ cv }: CvPreviewProps) {
             </div>
           </section>
         );
-      case 'drivingLicence':
+      case 'drivingLicense':
         return (
           <section key={sectionId}>
             {heading}
-            <p className="mt-2 text-xs text-slate-800">{cv.drivingLicence.trim()}</p>
+            <p className="mt-2 text-xs text-slate-800">{cv.drivingLicense.trim()}</p>
           </section>
         );
       case 'references':

@@ -20,7 +20,7 @@ export type CVSectionId =
   | 'volunteering'
   | 'memberships'
   | 'conferences'
-  | 'drivingLicence'
+  | 'drivingLicense'
   | 'references';
 
 export interface PersonalDetails {
@@ -113,7 +113,7 @@ export interface CVData {
   volunteering: SimpleEntryItem[];
   memberships: SimpleEntryItem[];
   conferences: SimpleEntryItem[];
-  drivingLicence: string;
+  drivingLicense: string;
   references: string;
 }
 

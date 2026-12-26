@@ -84,7 +84,7 @@ const SEEDS: Record<string, Seed[]> = {
     ['Doha Modern Gulf', '7F1D1D', 'FCA5A5', 'Verdana', 'minimal', 'Modern maroon layout for Qatar applications.'],
   ],
   Healthcare: [
-    ['Clinical Teal Care', '0F766E', '99F6E4', 'Calibri', 'sidebar', 'Clinical teal with licence and ward experience space.'],
+    ['Clinical Teal Care', '0F766E', '99F6E4', 'Calibri', 'sidebar', 'Clinical teal with license and ward experience space.'],
     ['Nurse Blue Care', '0369A1', 'BAE6FD', 'Arial', 'topbar', 'Calm nurse blue for hospital applications.'],
     ['Pharmacy Green', '166534', '86EFAC', 'Calibri', 'minimal', 'Pharmacy green, clean and trustworthy.'],
     ['Doctor Classic White', '334155', '38BDF8', 'Georgia', 'centered', 'Classic doctor layout with qualifications first.'],

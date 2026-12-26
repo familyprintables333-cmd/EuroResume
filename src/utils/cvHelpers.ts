@@ -27,7 +27,7 @@ export const DEFAULT_SECTION_ORDER: CVSectionId[] = [
   'volunteering',
   'memberships',
   'conferences',
-  'drivingLicence',
+  'drivingLicense',
   'references',
 ];
 
@@ -46,7 +46,7 @@ export const SECTION_LABELS: Record<CVSectionId, string> = {
   volunteering: 'Volunteering & Leadership',
   memberships: 'Professional Memberships',
   conferences: 'Conferences & Seminars',
-  drivingLicence: 'Driving Licence',
+  drivingLicense: 'Driving License',
   references: 'References',
 };
 
@@ -143,7 +143,7 @@ export function createEmptyCV(): CVData {
     volunteering: [],
     memberships: [],
     conferences: [],
-    drivingLicence: '',
+    drivingLicense: '',
     references: '',
   };
 }
@@ -258,7 +258,7 @@ export function createSampleCV(): CVData {
         date: '11/2023',
       },
     ],
-    drivingLicence: 'Category B (UAE & EU valid)',
+    drivingLicense: 'Category B (UAE & EU valid)',
     references: 'Available upon request',
   };
 }
@@ -463,8 +463,8 @@ export function isSectionVisibleAndFilled(cv: CVData, sectionId: CVSectionId): b
       return getFilledSimpleEntries(cv.memberships).length > 0;
     case 'conferences':
       return getFilledSimpleEntries(cv.conferences).length > 0;
-    case 'drivingLicence':
-      return cv.drivingLicence.trim().length > 0;
+    case 'drivingLicense':
+      return cv.drivingLicense.trim().length > 0;
     case 'references':
       return cv.references.trim().length > 0;
   }

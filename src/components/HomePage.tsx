@@ -324,7 +324,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 Gulf &amp; GCC Job Seekers
               </h3>
               <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-                Clean, concise profiles with nationality, driving licence, and certifications for UAE, Saudi, and Qatar roles.
+                Clean, concise profiles with nationality, driving license, and certifications for UAE, Saudi, and Qatar roles.
               </p>
             </div>
             <div className="rounded-xl border border-slate-200 bg-white p-5">

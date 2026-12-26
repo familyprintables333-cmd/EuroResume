@@ -1604,13 +1604,13 @@ export function CvBuilderPage({
             {activeSection === 'conferences' &&
               renderSimpleEntriesEditor('conferences', 'Conference')}
 
-            {activeSection === 'drivingLicence' && (
+            {activeSection === 'drivingLicense' && (
               <div className="space-y-3">
-                <h2 className="font-display text-base font-bold text-[#0B2A4A]">Driving Licence</h2>
+                <h2 className="font-display text-base font-bold text-[#0B2A4A]">Driving License</h2>
                 <input
                   type="text"
-                  value={cv.drivingLicence}
-                  onChange={(e) => onChange({ ...cv, drivingLicence: e.target.value })}
+                  value={cv.drivingLicense}
+                  onChange={(e) => onChange({ ...cv, drivingLicense: e.target.value })}
                   placeholder="e.g. Category B (EU & UAE valid)"
                   className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#0EA5E9] focus:outline-none"
                 />

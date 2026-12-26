@@ -188,13 +188,13 @@ function detectSectionHeader(line: string): ParsedSectionKey | null {
   if (/^(communication & soft skills|communication and soft skills|soft skills|interpersonal skills)$/.test(normalized)) {
     return 'softSkills';
   }
-  if (/^(certifications & licences|certifications and licences|certifications|certificates|licences|licenses|training)$/.test(normalized)) {
+  if (/^(certifications & licenses|certifications and licenses|certifications|certificates|licenses|licenses|training)$/.test(normalized)) {
     return 'certifications';
   }
   if (/^(key projects|projects|selected projects)$/.test(normalized)) {
     return 'projects';
   }
-  if (/^(publications|honours & awards|awards|volunteering|memberships|conferences|driving licence|references|personal details)$/.test(normalized)) {
+  if (/^(publications|honours & awards|awards|volunteering|memberships|conferences|driving license|references|personal details)$/.test(normalized)) {
     return 'other';
   }
 
